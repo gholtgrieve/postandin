@@ -124,11 +124,18 @@ test('Portland shows both Beaverton games and the Tigard room block', () => {
 test('Albuquerque shows the expired group deadline without implying the rate is still available', () => {
   const glance = travelPage.match(/<a class="glance-link" href="#new-mexico">([\s\S]*?)<\/a>/)?.[1] ?? '';
   const albuquerque = travelPage.match(/<article class="trip(?: priority)?" id="new-mexico">([\s\S]*?)<\/article>/)?.[1] ?? '';
-  assert.match(travelPage, /Last updated: November 15, 2026/);
+  assert.match(travelPage, /Last updated: November 30, 2026/);
   assert.match(glance, /<span class="status">Group deadline passed<\/span>/);
   assert.doesNotMatch(glance, /Book by Nov\. 3/);
   assert.match(albuquerque, /The group-rate deadline was November 3\. Check the booking link or call the hotel for current availability and rates\./);
   assert.doesNotMatch(albuquerque, /Plan to book by November 3, 2026/);
+});
+
+test('Albuquerque team events use confirmed New Mexico local times', () => {
+  const albuquerque = travelPage.match(/<article class="trip(?: priority)?" id="new-mexico">([\s\S]*?)<\/article>/)?.[1] ?? '';
+  const notes = albuquerque.match(/<div class="trip-notes two-up">([\s\S]*?)<footer class="trip-footer">/)?.[1] ?? '';
+  assert.match(notes, /Friday · Meow Wolf<\/h3>\s*<p>Dec\. 4, 6–8 PM MST\. Arrive by 5:45 PM/);
+  assert.match(notes, /Saturday · Lunch at Tin Can Alley<\/h3>\s*<p>Dec\. 5, 11:30 AM–12:30 PM MST/);
 });
 
 test('Medford shows the verified Homewood Suites room block', () => {
