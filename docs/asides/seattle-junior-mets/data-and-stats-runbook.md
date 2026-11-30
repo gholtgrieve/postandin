@@ -37,9 +37,10 @@ separate.
 | Goal-video visibility/content test | `tests/metsGoalVideosVisibility.test.mjs` in the Post & In repository |
 | Goal-clip processing test | `tests/metsGoalClipProcessing.test.R` in the Post & In repository |
 
-The owner-facing Post & In path may also be available through the symlink
-`/Users/gordonholtgrieve/Dropbox/Documents/postandin`. Resolve the Git top level
-instead of assuming that two paths represent two repositories.
+The [canonical Post & In checkout](../../platform/development-and-testing.md#canonical-dropbox-checkout)
+is `postandin/repo` inside Dropbox. The Post & In commands below use the iMac’s
+`~/Dropbox` alias. Set `POSTANDIN_REPO` to the actual checkout path if Dropbox
+is in a different location. Resolve the Git top level to verify the checkout.
 
 ## Non-negotiable rules
 
@@ -227,7 +228,7 @@ git rev-parse --show-toplevel
 git branch --show-current
 git status --short
 
-cd "/Users/gordonholtgrieve/Dropbox (Your team)/Documents/postandin"
+cd "${POSTANDIN_REPO:-$HOME/Dropbox/postandin/repo}"
 pwd
 git rev-parse --show-toplevel
 git branch --show-current
@@ -1181,7 +1182,7 @@ After editing the page:
 Typical commands:
 
 ```bash
-cd "/Users/gordonholtgrieve/Dropbox (Your team)/Documents/postandin"
+cd "${POSTANDIN_REPO:-$HOME/Dropbox/postandin/repo}"
 node --test tests/teamStatsPageVisibility.test.mjs tests/felixProfileVisibility.test.mjs
 python3 -m http.server 8765
 git diff --check
