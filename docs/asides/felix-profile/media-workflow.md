@@ -6,9 +6,9 @@ R only coordinates the job; FFmpeg performs the video work.
 
 ## One-time setup
 
-This Mac is Intel and runs macOS 13 Ventura. Current Homebrew FFmpeg bottles are
-not published for that combination, so `brew install ffmpeg` may attempt a slow
-source build. Use the official Ventura installer from MacPorts instead, then run:
+If FFmpeg and FFprobe are already on PATH, skip the MacPorts setup. On the
+Intel iMac running macOS 13 Ventura, use the MacPorts installer for Ventura,
+then run:
 
 ```sh
 sudo port install ffmpeg7
@@ -20,10 +20,14 @@ uses base R and requires no packages.
 
 ## Process one clip
 
-In R or RStudio, first load the function from the repository:
+Start R or RStudio in the [canonical checkout](../../platform/development-and-testing.md#canonical-dropbox-checkout).
+The working output folder for these examples is `postandin/media/felix-clips`.
+Earlier working copies are in `postandin/media/Felix Hockey`. Make the media
+folder available offline before processing or publishing.
 
 ```r
 source("scripts/process-felix-clip.R")
+clip_dir <- normalizePath(file.path("..", "media", "felix-clips"), mustWork = TRUE)
 ```
 
 Then run one clip. The start and end values may use `HH:MM:SS`, `MM:SS`, or
@@ -58,7 +62,7 @@ process_felix_clip(
   categories = c("puck-movement", "offensive"),
   opponent = "Opponent name",
   date = "2026-10-05",
-  output_dir = "/Users/your-name/Movies/felix-clips",
+  output_dir = clip_dir,
   felix_position = felix,
   crop = crop,
   marker_radius = 0.07,
@@ -128,7 +132,7 @@ process_felix_stacked_clip(
   categories = c("offensive"),
   opponent = "Opponent name",
   date = "2026-10-18",
-  output_dir = "/Users/your-name/Movies/felix-clips",
+  output_dir = clip_dir,
   felix_position = felix,
   primary_crop = primary_crop,
   secondary_crop = secondary_crop,
@@ -177,7 +181,7 @@ Supply an explicit version every time:
 
 ```r
 publish_felix_clip(
-  output_dir = "/Users/your-name/Movies/felix-clips",
+  output_dir = clip_dir,
   id = "2026-10-05-breakout-pass",
   season = "2026-27",
   version = "v1"

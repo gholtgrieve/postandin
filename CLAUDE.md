@@ -7,7 +7,9 @@ or changing production data.
 
 The owner launches Claude and carries the report back to Codex; Codex does not
 launch Claude as part of the normal workflow. Review only the canonical
-checkout opened through `/Users/gordonholtgrieve/Dropbox/Documents/postandin`.
+checkout at `postandin/repo` inside the local Dropbox root. On the iMac,
+open `~/Dropbox/postandin/repo`. See
+[Development and testing](docs/platform/development-and-testing.md).
 At the start, run `pwd`, `git rev-parse --show-toplevel`, and `git status
 --short`. If the checkout is under `/Users/gordonholtgrieve/Documents/Codex/`,
 a dated/generated task folder, or another clone, stop and report the path

@@ -2,6 +2,18 @@
 
 Status: **current shared guidance**.
 
+## Canonical Dropbox checkout
+
+Open `postandin/repo` from the Dropbox root as the project folder in
+Codex, Claude Code, RStudio, or Terminal. On the iMac this is
+`~/Dropbox/postandin/repo`. On a Mac with Dropbox under a different path,
+find `postandin` in Finder and use its `repo` subfolder. Mark the checkout
+available offline before opening it. Confirm the location with
+`git rev-parse --show-toplevel`. The two Felix working folders are in the
+sibling `postandin/media` directory. Use the
+[Felix clip workflow](../asides/felix-profile/media-workflow.md) for local
+media processing and publishing.
+
 ## Local servers
 
 Static pages only:

@@ -8,8 +8,10 @@ separate second opinion.
 
 1. Confirm the task is running in the canonical checkout by running `pwd`,
    `git rev-parse --show-toplevel`, and `git status --short`. The owner-facing
-   path is `/Users/gordonholtgrieve/Dropbox/Documents/postandin` (a symlink to
-   Dropbox's managed team folder). If the repository is under
+   path is `~/Dropbox/postandin/repo` on the iMac. On another Mac, open
+   `postandin/repo` from its actual Dropbox root. See
+   [Development and testing](docs/platform/development-and-testing.md).
+   If the repository is under
    `/Users/gordonholtgrieve/Documents/Codex/`, another dated/generated folder,
    or any other clone, stop before editing and direct the owner to reopen the
    canonical checkout. Never copy or implement repository work in a generated
