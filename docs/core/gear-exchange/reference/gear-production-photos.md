@@ -18,12 +18,11 @@ owner-approved workflow:
    original is temporarily stored by Cloudflare, but is never published or
    attached to a listing.
 3. The authenticated finalize route passes the quarantine provider ID to the adapter.
-   The adapter downloads the actual bytes, enforces a 5 MiB streaming limit, and
+   The adapter downloads the actual bytes, enforces a 10,000,000-byte streaming limit, and
    requires Cloudflare Images to decode an image no larger than 25 million
    pixels or 12,000 pixels on either side.
-4. The Images binding scales down to a 1600-pixel box without upscaling and
-   requests a still WebP at quality 85. Cloudflare documents that non-JPEG
-   transform output discards metadata and applies EXIF orientation. The adapter
+4. The Images binding sets only the longer dimension, capped at 1600 pixels to preserve proportions without upscaling and
+   requests a still WebP at quality 85. The hosted encoder can retain EXIF and XMP in its WebP output. The Worker removes declared trailing EXIF and XMP chunks, clears their VP8X flags, and updates the RIFF length before validation. The adapter
    independently verifies exact RIFF/WebP framing, safe feature flags, extended
    image ordering, alpha and pad bytes; rejects metadata, animation and unknown
    chunks; permits exactly one still image; verifies expected scale-down
@@ -243,7 +242,14 @@ module but did not expose hosted Images management methods, including
 The compatible toolchain and real binding were verified in isolated staging; the
 Worker is deployed with its separate deploy and rollback path.
 
-No production image was uploaded during implementation. Deterministic tests use
+December 2, 2026 private diagnostic: a 4031 × 1561 PNG produced a WebP with
+EXIF and XMP on the hosted binding. With the revised sanitizer, the private
+stored WebP passed read-back validation at 1600 × 619. Both temporary images
+were deleted and their absence verified. This exercised the Images pipeline
+without publishing a listing. A separate synthetic Display-P3 JPEG with EXIF orientation 6 also passed hosted read-back at 1600 × 1200. The binding reported oriented dimensions, emitted EXIF without an ICC chunk, and both private test objects were deleted. The single-axis resize avoids square cropping observed in the offline image engine. Deploy this change separately from Pages through
+the Gear Images Worker after independent review.
+
+Deterministic tests use
 mocked bindings and cover the direct-upload contract, stream inputs, exact byte
 and dimension boundaries, scale-down dimensions, lossy/lossless/alpha WebP
 container verification, quarantine gates, private upload enforcement and cleanup
