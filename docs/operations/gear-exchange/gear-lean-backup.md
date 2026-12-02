@@ -73,7 +73,7 @@ tokens, object names or byte counts.
 
 `scripts/gear/lean-backup.mjs` verifies decrypted JSON, restores it to a new local
 SQLite rehearsal database, or writes data-only SQL for a new D1 database after
-migrations 0001–0020. The SQL path is tested against a freshly migrated temporary
+migrations 0001–0021. Reminder delivery markers are omitted from lean backups, so restored listings in the reminder window can receive another email. The SQL path is tested against a freshly migrated temporary
 database.
 
 `.github/workflows/gear-records-backup.yml` is the canonical workflow. It supports
@@ -186,7 +186,7 @@ disaster. Before reopening traffic, re-apply any later action that can be
 reconstructed from the surviving live system or operator/mail records.
 
 Importing `restore.sql` into a new remote D1 database is a separately authorized
-incident action. First create a new database, apply migrations 0001–0020, verify
+incident action. First create a new database, apply migrations 0001–0021, verify
 it is empty, then use the documented D1 SQL import mechanism. Never import over
 the original database or use this procedure as a production test.
 

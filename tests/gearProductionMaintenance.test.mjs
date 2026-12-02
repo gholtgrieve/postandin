@@ -343,7 +343,8 @@ test('recovery alert failure does not rerun successful maintenance',async()=>{
 test('missing maintenance configuration fails before cleanup and scheduled handler registers its promise',async()=>{
   let runs=0;await assert.rejects(runScheduledGearMaintenance({}, {run:async()=>{runs++;}}),/bindings are not configured/);assert.equal(runs,0);
   const {env}=fakeEnvironment(),worker=createGearMaintenanceWorker({run:async()=>({purgedListings:0})});let pending;
-  worker.scheduled({scheduledTime:1},env,{waitUntil(value){pending=value;}});assert.ok(pending instanceof Promise);await pending;
+  await worker.scheduled({cron:'unknown'},env,{waitUntil(){assert.fail('Unexpected scheduled work');}});
+  worker.scheduled({cron:'0 11 * * *',scheduledTime:1},env,{waitUntil(value){pending=value;}});assert.ok(pending instanceof Promise);await pending;
 });
 
 test('maintenance alerts use generic bounded Resend requests and non-sensitive failures',async()=>{
@@ -352,4 +353,25 @@ test('maintenance alerts use generic bounded Resend requests and non-sensitive f
   assert.deepEqual(result,{id:responseId});assert.equal(target,'https://api.resend.com/emails');assert.equal(options.redirect,'manual');assert.equal(options.headers['Idempotency-Key'],`gear-maintenance-failure-${episode}`);
   const body=JSON.parse(options.body);assert.deepEqual(body.to,['owner@example.test']);assert.equal(JSON.stringify(body).includes(providerId),false);
   await assert.rejects(sendMaintenanceAlert({kind:'failure',episode,at:200},env,{fetcher:async()=>new Response('private',{status:429})}),error=>error instanceof GearMaintenanceAlertError&&error.code==='status:429'&&!error.message.includes('private'));
+});
+test('hourly reminder trigger alerts once and recovers independently',async()=>{
+ const {env,values}=fakeEnvironment(),alerts=[];let failing=true;
+ const worker=createGearMaintenanceWorker({reminders:async()=>{if(failing)throw Error('test');},send:async input=>alerts.push(input)});
+ const tick=async()=>{let p;await worker.scheduled({cron:'17 * * * *'},env,{waitUntil(value){p=value;}});return p;};
+ values.set('gear-maintenance-status-v1','{}');
+ await assert.rejects(tick());await assert.rejects(tick());failing=false;await tick();
+ assert.deepEqual(alerts.map(a=>[a.kind,a.job]),[['failure','reminders'],['recovery','reminders']]);
+ assert.equal(values.size,1);assert.ok(values.has('gear-maintenance-status-v1'));
+});
+
+test('hourly reminders use the scheduled tick even when the next invocation starts early',async()=>{
+ const {env}=fakeEnvironment(),times=[];
+ let wallTime=1000;
+ const worker=createGearMaintenanceWorker({now:()=>wallTime,reminders:async(_env,{now})=>times.push(now)});
+ for(const scheduledTime of [0,3600000]){
+   let pending;
+   await worker.scheduled({cron:'17 * * * *',scheduledTime},env,{waitUntil(task){pending=task;}});
+   await pending;wallTime+=3599999;
+ }
+ assert.deepEqual(times,[0,3600000]);
 });

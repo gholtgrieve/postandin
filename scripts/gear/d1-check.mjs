@@ -1,4 +1,5 @@
 // Optional local D1/workerd integration check. No remote resources or repo dependencies.
+import {sendRenewalReminders} from '../../lib/gear-renewal-reminders.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync,readdirSync,mkdtempSync,rmSync} from 'node:fs';
@@ -55,15 +56,26 @@ async function publishBeforeAdultMigration(db,now=100){
 async function login(db,email=sample.email,now=200){const receipt=await issueManagementLink(db,email,now);return redeemManagementLink(db,receipt.token,now);}
 async function data(db){const tables=['gear_sellers','gear_listings','gear_listing_clubs','gear_verification_tokens','gear_management_sessions','gear_management_links','gear_listing_management_links','gear_email_changes','gear_photos','gear_reports','gear_removals','gear_moderation_history','gear_deletions','gear_deletion_ledger','gear_photo_deletions','gear_photo_quarantines','gear_photo_upload_limits','gear_contact_attempts','gear_contact_messages'];return JSON.stringify(await Promise.all(tables.map(async t=>(await db.prepare('SELECT * FROM '+t+' ORDER BY rowid').all()).results)));}
 try{
- assert.equal(files.length,20,'Update migration coverage when adding a migration.');
+ assert.equal(files.length,21,'Update migration coverage when adding a migration.');
  const runtimeOptions={modules:true,script:`export default {async fetch(request){
   if(new URL(request.url).pathname==='/mail-runtime-probe')return fetch('https://api.resend.com/emails',{method:'POST',redirect:'manual'});
   return new Response(null,{status:404});
-	 }}`,compatibilityDate:'2026-07-01',host:'127.0.0.1',d1Databases:['DB','UPGRADE','QUOTA','VERIFY','CONTACT','SESSION'],d1Persist:temp,
+	 }}`,compatibilityDate:'2026-07-01',host:'127.0.0.1',d1Databases:['DB','UPGRADE','QUOTA','VERIFY','CONTACT','SESSION','REMINDERS'],d1Persist:temp,
   outboundService:request=>new Response(JSON.stringify({url:request.url,id:'01234567-89ab-4cde-8fab-0123456789ab'}),{status:200})};
  mf=new Miniflare(runtimeOptions);
  const mailProbe=await mf.dispatchFetch('http://localhost/mail-runtime-probe');assert.equal(mailProbe.status,200);assert.equal((await mailProbe.json()).url,'https://api.resend.com/emails');
  console.log('PASS: Workers accepts manual redirect handling while mocked outbound mail remains local.');
+ const reminderDb=await mf.getD1Database('REMINDERS');await migrate(reminderDb);
+ const reminderId=await publish(reminderDb);
+ const expiration=async()=>(await reminderDb.prepare('SELECT expires_at FROM gear_listings WHERE id=?').bind(reminderId).first()).expires_at;
+ const originalExpiration=await expiration(),nowDue=originalExpiration-3*86400000;
+ const reminderEnv={GEAR_DB:reminderDb,GEAR_PUBLIC_ORIGIN:'https://postandin.com',GEAR_RESEND_API_KEY:'local-test'};
+ const delivery={now:nowDue,fetcher:async()=>new Response('{}')};
+ assert.equal(await sendRenewalReminders(reminderEnv,delivery),1);
+ assert.equal(await sendRenewalReminders(reminderEnv,delivery),0);
+ const owner=await login(reminderDb,sample.email,nowDue);
+ assert.ok(await changeListingState(reminderDb,owner.session,owner.csrf,reminderId,'renew',nowDue));
+ assert.equal(await expiration(),originalExpiration+30*86400000);
  const db=await mf.getD1Database('DB');await migrate(db);await migrate(db);
  assert.equal((await db.prepare('SELECT count(*) AS n FROM gear_d1_check_migrations').first()).n,files.length);
 	 const sessionDb=await mf.getD1Database('SESSION');await migrate(sessionDb);
@@ -108,7 +120,7 @@ try{
  await assert.rejects(db.batch([db.prepare('CREATE TABLE failed_migration(id TEXT PRIMARY KEY)'),db.prepare("INSERT INTO missing_migration_table VALUES('fail')")]));
  assert.equal(await db.prepare("SELECT name FROM sqlite_master WHERE name='failed_migration'").first(),null);
  console.log('PASS: migration batch failure rolls schema changes back.');
- console.log('PASS: all twenty migrations, durable listing credentials, deletion constraints/cascade, photo cleanup/outbox, quarantine, upload/contact/recovery limits, verification-delivery state and 30-day management-session retention; D1 RETURNING/meta.changes.');
+ console.log('PASS: all twenty-one migrations, durable listing credentials, deletion constraints/cascade, photo cleanup/outbox, quarantine, upload/contact/recovery limits, verification-delivery state and 30-day management-session retention; D1 RETURNING/meta.changes.');
  const verifyDb=await mf.getD1Database('VERIFY');await migrate(verifyDb);
  const verifyNow=10*86400000,verifyDraft=await createDraft(verifyDb,{...sample,email:'verify@example.test',title:'D1 verification delivery'},verifyNow);
  const firstVerification=await issueVerification(verifyDb,verifyDraft.id,verifyNow+1);assert.ok(firstVerification);
@@ -345,7 +357,7 @@ try{
  assert.equal(acknowledgement.adult_acknowledged_at,null);assert.equal(acknowledgement.disclosure_version,null);
  assert.equal((await listManaged(upgrade,oldAccess.session,legacyBase+61))[0].id,oldId);
  const transfer=await issueLocalEmailChange(upgrade,oldAccess.session,oldAccess.csrf,'upgrade@example.test',legacyBase+62);assert.equal(await confirmEmailChange(upgrade,transfer.token,legacyBase+63),true);
- console.log('PASS: populated migration-6 database upgrades through 20 with legacy data and queued photo deletion state preserved.');
+ console.log('PASS: populated migration-6 database upgrades through 21 with legacy data and queued photo deletion state preserved.');
  const persisted=await data(upgrade);
  await mf.dispose();mf=new Miniflare(runtimeOptions);
  const reopened=await mf.getD1Database('UPGRADE');await migrate(reopened);assert.equal(await data(reopened),persisted);

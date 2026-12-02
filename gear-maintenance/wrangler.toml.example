@@ -7,9 +7,14 @@ preview_urls = false
 [observability]
 enabled = true
 
+[vars]
+# Override with the staging public origin and allowlist on staging.
+GEAR_PUBLIC_ORIGIN = "https://postandin.com"
+# Set GEAR_REMINDER_BACKFILL_THROUGH_MS here only during an approved catch-up.
+
 [triggers]
-# Daily at 11:00 UTC (~4am PDT / 3am PST). Cron is always UTC.
-crons = ["0 11 * * *"]
+# Daily cleanup at 11:00 UTC and hourly reminders at minute 17.
+crons = ["0 11 * * *", "17 * * * *"]
 
 [images]
 binding = "IMAGES"

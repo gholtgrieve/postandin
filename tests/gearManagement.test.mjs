@@ -6,9 +6,61 @@ import { createDraft } from '../lib/gear-storage.mjs';
 import { issueLocalVerification, confirmVerification } from '../lib/gear-verification.mjs';
 import { issueLocalManagementLink, redeemManagementLink, listManaged, revokeManagement, changeListingState, editManagedListing, MANAGEMENT_TTL_MS, RECOVERY_TTL_MS, RECOVERY_COOLDOWN_MS } from '../lib/gear-management.mjs';
 import { LIMITS } from '../lib/gear-exchange.mjs';
+import {sendRenewalReminders} from '../lib/gear-renewal-reminders.mjs';
+test('a failed reminder leaves other listings deliverable and retries only the failure',async()=>{
+ const db=openLocalDatabase();
+ try{
+  await publish(db);await publish(db,{title:'Gloves',email:'second@example.test'},101);
+  const now=101+27*86400000,env={GEAR_DB:db,GEAR_PUBLIC_ORIGIN:'https://postandin.com',GEAR_RESEND_API_KEY:'test'};
+  const attempts=[];
+  const fetcher=async(_url,init)=>{
+   attempts.push(JSON.parse(init.body).to[0]);
+   if(attempts.length===1)throw new Error('simulated timeout');
+   return new Response('{}');
+  };
+  await assert.rejects(sendRenewalReminders(env,{now,fetcher}),/1 listing/);
+  assert.deepEqual(attempts,[input.email,'second@example.test']);
+  assert.equal(await sendRenewalReminders(env,{now,fetcher}),0);
+  assert.equal(await sendRenewalReminders(env,{now:now+3600000,fetcher}),1);
+  assert.equal(attempts.at(-1),input.email);
+ }finally{db.close();}
+});
+test('reminder and authenticated renewal occur once per expiration and preserve pending status',async()=>{
+ const db=openLocalDatabase();
+ try{
+  const day=86400000,id=await publish(db),access=await login(db);
+  const expiry=100+30*day,now=expiry-3*day;
+  const env={GEAR_DB:db,GEAR_PUBLIC_ORIGIN:'https://postandin.com',GEAR_RESEND_API_KEY:'test'};
+  const fetcher=async(_url,init)=>{assert.ok(JSON.parse(init.body).text.includes('?renew='+id));return new Response('{}');};
+  assert.equal(await sendRenewalReminders(env,{now:now-1,fetcher}),0);
+  assert.equal(await sendRenewalReminders(env,{now,fetcher}),1);
+  assert.equal(await sendRenewalReminders(env,{now,fetcher}),0);
+  assert.ok(await changeListingState(db,access.session,access.csrf,id,'pending',now));
+  assert.equal(await changeListingState(db,access.session,access.csrf,undefined,'renew',now),false);
+  assert.ok(await changeListingState(db,access.session,access.csrf,id,'renew',now));
+  assert.equal(await changeListingState(db,access.session,access.csrf,id,'renew',now),false);
+  const [row]=await listManaged(db,access.session,now);
+  assert.equal(row.expiresAt,expiry+30*day);assert.equal(row.status,'pending');
+ }finally{db.close();}
+});
 const input={title:'Bag',description:'Worn zipper',city:'Seattle',fit:'Junior',sellerName:'Sample',email:'sample@example.test',adult:true,category:'Bags & accessories',size:'Junior',condition:'Used — good',type:'sale',priceCents:4000,clubs:[]};
 async function publish(db,patch={},now=100){const {id}=await createDraft(db,{...input,...patch},now);const receipt=await issueLocalVerification(db,id,now);assert.equal((await confirmVerification(db,receipt.token,now)).verified,true);return id;}
 async function login(db,email=input.email,now=200){const receipt=await issueLocalManagementLink(db,email,now);return redeemManagementLink(db,receipt.token,now);}
+
+test('catch-up skips expired listings by default, active replacements, and operator-suppressed deliveries',async()=>{
+ const db=openLocalDatabase();
+ try{
+  const now=100+30*86400000,id=await publish(db),env={GEAR_DB:db,GEAR_PUBLIC_ORIGIN:'https://postandin.com',GEAR_RESEND_API_KEY:'test'};
+  const options={now,fetcher:async()=>{assert.fail('Unexpected delivery');}};
+  assert.equal(await sendRenewalReminders(env,options),0);
+  env.GEAR_REMINDER_BACKFILL_THROUGH_MS=String(now);
+  db.sqlite.prepare('UPDATE gear_listings SET reminder_suppressed_for=expires_at WHERE id=?').run(id);
+  assert.equal(await sendRenewalReminders(env,options),0);
+  db.sqlite.prepare('UPDATE gear_listings SET reminder_suppressed_for=NULL WHERE id=?').run(id);
+  await publish(db,{},now);
+  assert.equal(await sendRenewalReminders(env,options),0);
+ }finally{db.close();}
+});
 
 test('session grants verified listings only, hashes credentials and enforces expiry/CSRF/owner',async()=>{
  const db=openLocalDatabase();try{
@@ -265,4 +317,34 @@ test('legacy sessions bootstrap once; HTTP bootstrap requires Origin and a uniqu
   assert.equal(await changeListingState(db,access.session,recovered.csrf,id,'pending'),true);
   assert.notEqual(db.sqlite.prepare('SELECT csrf_hash FROM gear_management_sessions').get().csrf_hash,'legacy-random-csrf-hash');
  }finally{await new Promise(r=>server.close(r));db.close();}
+});
+test('catch-up mail requires explicit origin and honors the staging allowlist',async()=>{
+ const db=openLocalDatabase();try{
+  await publish(db);await publish(db,{title:'Other',email:'other@example.test'});
+  const now=31*86400000,env={GEAR_DB:db,GEAR_RESEND_API_KEY:'test',GEAR_REMINDER_BACKFILL_THROUGH_MS:now};
+  const attempts=[];
+  const fetcher=async(_url,init)=>{attempts.push(JSON.parse(init.body));return new Response('{}',{status:attempts.length===1?429:200});};
+  await assert.rejects(sendRenewalReminders(env,{now,fetcher}),/configuration/);
+  env.GEAR_PUBLIC_ORIGIN='https://postandin-gear-staging.pages.dev';
+  await assert.rejects(sendRenewalReminders(env,{now,fetcher}),/configuration/);
+  env.GEAR_STAGING_MAIL_RECIPIENTS=input.email;
+  await assert.rejects(sendRenewalReminders(env,{now,fetcher}),/delivery failed/);
+  assert.equal(await sendRenewalReminders(env,{now:now+3600000,fetcher}),1);
+  assert.deepEqual(attempts.map(x=>x.to[0]),[input.email,input.email]);
+  assert.match(attempts[1].text,/Relist for 30 days/);
+ }finally{db.close();}
+});
+
+test('delivery retries reuse the key only for the same payload',async()=>{
+ const db=openLocalDatabase();
+ try{
+  const id=await publish(db),keys=[];
+  const env={GEAR_DB:db,GEAR_PUBLIC_ORIGIN:'https://postandin.com',GEAR_RESEND_API_KEY:'test'};
+  const fetcher=async(_url,init)=>{keys.push(init.headers['Idempotency-Key']);return new Response('',{status:503});};
+  for(let hour=0;hour<3;hour++){
+   if(hour===2)db.sqlite.prepare('UPDATE gear_listings SET title=? WHERE id=?').run('New title',id);
+   await assert.rejects(sendRenewalReminders(env,{now:100+27*86400000+hour*3600000,fetcher}));
+  }
+  assert.equal(keys.length,3);assert.equal(keys[0],keys[1]);assert.notEqual(keys[1],keys[2]);
+ }finally{db.close();}
 });

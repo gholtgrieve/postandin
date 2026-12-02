@@ -1,23 +1,36 @@
 # Gear Exchange production scheduled maintenance
 
-Status: owner-authorized production deployment completed on 2026-10-04.
-Migrations 0001–0020, the reviewed Worker, its controlled run, and the Pages
-launch are live. Migration 0020 was applied and verified before the PR #24 Pages
-merge, and the durable listing-link behavior is live; neither changed this
-Worker's behavior. The Worker bundle includes `lib/gear-photo-quarantine.mjs`, but uses
-only its `GEAR_QUARANTINE_CLAIM_MS` export. It also includes
-`lib/gear-management-mail.mjs` through `lib/gear-maintenance-alert.mjs`, but uses
-only its unchanged `validateManagementEmail` export. Neither used export changed,
-so no Worker redeploy is required. The Images
-binding, dedicated maintenance-state KV namespace, Resend secret, alert recipient,
-Worker and 11:00 UTC Cron Trigger are provisioned. The checked-in
-`gear-maintenance/wrangler.toml.example` deliberately remains free of production
-identifiers and secrets.
+The October production launch included migrations through 0020 and daily cleanup.
+The renewal release requires migration 0021, a Pages release, and a separate
+Worker deployment with both cron triggers. Verify the deployed configuration in
+Cloudflare. The example configuration contains no production identifiers.
+
+## Hourly renewal reminders
+
+At minute 17 of every hour, the Worker attempts up to 30 eligible listings.
+It prioritizes upcoming expirations and waits at least one hour between attempts
+on a listing. The approved catch-up uses `GEAR_REMINDER_BACKFILL_THROUGH_MS`
+as the latest eligible past expiration. Remove it after the catch-up drains.
+A live replacement with the same seller and duplicate key suppresses the older
+listing. Reminder failure and recovery alerts use their own KV entry,
+`gear-reminder-status-v1`. Daily cleanup uses a separate alert episode.
+
+For recurring delivery failures, inspect the provider dashboard privately.
+Repair account-wide authorization, quota, or sender problems and allow the
+next hourly retry. If the provider confirms a permanent recipient-specific
+rejection, an authorized operator can suppress that listing's current expiration
+using a parameterized D1 update after verifying the listing ID and expiration.
+This preserves the distinction between a delivered message and a skipped one.
+
+```sql
+UPDATE gear_listings SET reminder_suppressed_for = expires_at
+WHERE id = ? AND expires_at = ? AND reminder_sent_for IS NOT expires_at;
+```
 
 ## What the daily run does
 
 The scheduled-only Worker has no `fetch` handler and is separate from the existing
-schedule/RSVP Worker. Its proposed cron is 11:00 UTC daily (about 4am PDT / 3am
+schedule/RSVP Worker. Its cron is 11:00 UTC daily (about 4am PDT / 3am
 PST). The scheduled handler registers one promise so Cloudflare records a failed
 invocation when maintenance or alerting cannot complete.
 
@@ -124,7 +137,7 @@ therefore exercises the client-side guard.
 The owner-authorized deployment binds production D1 as `GEAR_DB`, paid Images as
 `IMAGES` and dedicated KV as `GEAR_MAINTENANCE_STATE`; it stores the Resend key
 and alert recipient as Worker secrets. `workers_dev` and preview URLs remain
-disabled. The deployed Cron Trigger is 11:00 UTC daily. Keep production resource
+disabled. The daily cleanup trigger is 11:00 UTC. Keep production resource
 identifiers and secret values out of Git. Future binding, secret, migration or
 schedule changes require the consolidated review and rollback sequence in
 [gear-launch-runbook.md](gear-launch-runbook.md). Never point local tests at an

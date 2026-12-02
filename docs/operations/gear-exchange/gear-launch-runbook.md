@@ -132,7 +132,7 @@ Provision disposable staging records/auth resources only after separate owner
 authorization:
 
 - a separate Pages project and Access application;
-- a new D1 database containing migrations `0001` through `0020` in order;
+- a new D1 database containing migrations `0001` through `0021` in order;
 - a dedicated maintenance-state KV namespace;
 - staging-only Turnstile, Resend and Cloudflare Access settings;
 - an allowlisted mail recipient and synthetic records only.
@@ -308,7 +308,7 @@ committed files:
 
 `gear-images` requires its `IMAGES` binding. `gear-maintenance` requires
 `GEAR_DB`, `IMAGES`, dedicated `GEAR_MAINTENANCE_STATE`, `GEAR_RESEND_API_KEY`
-and `GEAR_ALERT_RECIPIENT`. Complete copies of the example Worker configs remain
+and `GEAR_ALERT_RECIPIENT`. For renewal mail apply migration 0021, verify all three reminder columns (`reminder_attempt_at`, `reminder_sent_for`, and `reminder_suppressed_for`) with `PRAGMA table_info(gear_listings)`, and set `GEAR_PUBLIC_ORIGIN` explicitly. Staging also requires `GEAR_STAGING_MAIL_RECIPIENTS`. Use `GEAR_REMINDER_BACKFILL_THROUGH_MS` only for the approved catch-up. Complete copies of the example Worker configs remain
 local/operator material until deployment is approved. Both Workers import shared
 `lib/` modules, so a change to an imported module requires the affected Worker to
 be reviewed and redeployed separately from Pages.
@@ -391,7 +391,7 @@ Only after an explicit deployment instruction:
    GitHub workflow, then verify the target with a synthetic canary;
 2. provision production D1/KV/Images identities and capture the empty D1
    bookmark/export;
-3. apply migrations `0001`–`0020` in order and verify schema/contracts;
+3. apply migrations `0001`–`0021` in order and verify schema/contracts;
 4. deploy `gear-images` with no public route and verify it by service binding;
 5. deploy `gear-maintenance`, verify its cron and execute one controlled run on
    synthetic production smoke data without sending an alert;
@@ -466,8 +466,8 @@ fails.
   assessed against the newer schema before rollback.
 - Images Worker rollback: redeploy its last known-good Worker version. Preserve
   quarantine and deletion-outbox rows for retry.
-- Maintenance rollback: disable the Cron Trigger, preserve D1/KV state, and
-  redeploy the last known-good Worker. Do not delete cursor or failure-episode
+- Maintenance rollback: disable the hourly reminder trigger (`17 * * * *`) for a reminder rollback, or both it and daily cleanup (`0 11 * * *`) for a full maintenance rollback, preserve D1/KV state, and
+  only then redeploy the last known-good Worker. The previous Worker runs daily cleanup on every trigger. Do not delete cursor or failure-episode
   state except under its documented incident procedure.
 - Migration 0019 rollback: do not remove its additive columns. Older Pages and
   maintenance code ignore them, so redeploying the last known-good versions is

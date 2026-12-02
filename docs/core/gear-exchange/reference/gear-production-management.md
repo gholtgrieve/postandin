@@ -95,7 +95,7 @@ sessions and CSRF values are never stored in D1.
 
 `GEAR_RESEND_API_KEY` is an environment-only secret. Provider calls have a
 10-second timeout, do not follow redirects, require a successful bounded response shape
-and expose only a generic error to application callers. Delivery runs under the
+and expose only a generic error to application callers. Management-link delivery runs under the
 Pages request lifetime. A provider failure is logged server-side but deliberately
 does not change the public 202 response, which avoids disclosing whether an email
 belongs to a verified seller. Delivery is capped at five messages per seller in

@@ -94,7 +94,9 @@ const descriptions=[
 data.forEach((d,i)=>Object.assign(d,descriptions[i],{id:String(i),club:i===6?'Seattle Junior':i===7?'Sno-King':''}));
 data[6].title='Seattle Junior Bauer carry bag';data[6].description='Club-branded carry bag with room for a full set of gear. All zippers work. Located in Kent. Scuffs on the bottom and a small snag in the outer fabric.';
 const navigationScreens=new Set(['gear','detail','post','manage']);
-const restoredScreen=connectedMode&&navigationScreens.has(history.state?.gearScreen)?history.state.gearScreen:'gear';
+const reminderListing=productionMode?new URLSearchParams(location.search).get('renew'):null;
+if(reminderListing){const url=new URL(location.href);url.searchParams.delete('renew');history.replaceState(history.state,'',url);}
+const restoredScreen=reminderListing?'manage':connectedMode&&navigationScreens.has(history.state?.gearScreen)?history.state.gearScreen:'gear';
 const state={screen:restoredScreen,q:'',category:'',size:'',area:'',club:'',price:'',type:'All',sort:'new',selected:connectedMode&&typeof history.state?.gearSelected==='string'?history.state.gearSelected:'0',photo:0};
 function options(id, values, placeholder){const select=$(id);select.replaceChildren(new Option(placeholder,''),...values.map(v=>new Option(v,v)));}
 for(const [id,values,label] of [['#pi-category',CATEGORIES,'All gear'],['#pi-post-category',CATEGORIES,'Choose a category'],['#pi-size',SIZES,'All sizes'],['#pi-post-size',SIZES,'Choose a size group'],['#pi-post-condition',CONDITIONS,'Choose condition'],['#pi-club',CLUBS,'All clubs'],['#pi-area',[...new Set(data.map(d=>d.place))].sort(),'All cities']])options(id,values,label);
@@ -322,9 +324,11 @@ function renderLocalManaged(){
  if($('#pi-local-logout'))$('#pi-local-logout').hidden=!signedIn;
  $('#pi-active-count').hidden=!signedIn;$('#pi-new-listing').hidden=!signedIn||managementScope==='listing'||(productionMode&&!postingAvailable);
  const count=activeCount();$('#pi-active-count').textContent=managementScope==='listing'?'Managing one listing — use “Need a new management link?” below to see all':count+' of 10 in use';$('#pi-new-listing').textContent='List gear ＋';
- $('#pi-managed-list').innerHTML=managed.map(r=>{
+ const ordered=reminderListing?[...managed].sort((a,b)=>Number(b.id===reminderListing)-Number(a.id===reminderListing)):managed;
+ $('#pi-managed-list').innerHTML=ordered.map(r=>{
   const button=(action,label)=>`<button type="button" data-manage="${action}" data-id="${esc(r.id)}">${label}</button>`;
-  const actions=r.status==='Removed'?'':button('edit','Edit')+button('photos','Manage photos')+(['Available','Pending'].includes(r.status)?button('pending',r.status==='Pending'?'Mark available':'Mark pending'):button('renew','Relist for 30 days'))+button('remove','Remove listing');
+  const renewSoon=connectedMode&&['Available','Pending'].includes(r.status)&&r.expires>Date.now()&&r.expires<=Date.now()+3*86400000;
+  const actions=r.status==='Removed'?'':(renewSoon?button('extend','Renew for 30 days'):'')+button('edit','Edit')+button('photos','Manage photos')+(['Available','Pending'].includes(r.status)?button('pending',r.status==='Pending'?'Mark available':'Mark pending'):button('renew','Relist for 30 days'))+button('remove','Remove listing');
   return `<article class="pi-managed-item"><h3>${esc(r.title)}</h3><div class="pi-managed-meta">${esc(formatPrice(r.type.toLowerCase(),r.priceCents))} · ${esc(r.city)} · ${esc(r.status)}</div><div class="pi-managed-actions">${actions}</div></article>`;
  }).join('')||(signedIn?'<div class="pi-empty-state"><strong>You have no current listings.</strong></div>':localMode?'<div class="pi-empty-state"><strong>Sign in to see your listings.</strong><span>Use a local management link below.</span></div>':'<div class="pi-empty-state"><strong>Sign in to see your listings.</strong><span>Open your emailed management link or request a new one below.</span></div>');
 }
@@ -433,7 +437,7 @@ function manageLocal(e){
  if(b.dataset.manage==='remove'){openRemoveDialog(r);return;}
  if(b.dataset.manage==='photos'){photoListingId=r.id;photoRefreshAttempted=false;$('.pi-manage').classList.add('pi-photo-mode');renderPhotoManager();$('#pi-photo-manager h2').focus();$('#pi-photo-manager').scrollIntoView({block:'start'});return;}
  if(b.dataset.manage==='edit'){resetPost();editingId=r.id;fillPost(r);$('#pi-post-email').disabled=true;$('#pi-post-email').closest('label').hidden=true;$('.pi-contact-fields > .pi-field-help').hidden=true;$('#pi-post-title').textContent='Edit Your Listing';go('post');return;}
- const action=b.dataset.manage==='pending'?(r.status==='Pending'?'available':'pending'):b.dataset.manage==='renew'?'relist':null;if(!action)return;
+ const action=b.dataset.manage==='pending'?(r.status==='Pending'?'available':'pending'):b.dataset.manage==='renew'?'relist':b.dataset.manage==='extend'?'renew':null;if(!action)return;
  localAction(async()=>{try{await api.write({id:r.id,action});}catch(error){try{await refreshLocal();}catch{}throw error;}await afterSuccess(localMode?'Listing updated in the local database.':'Listing updated.');});
 }
 function renderPhotoManager(){

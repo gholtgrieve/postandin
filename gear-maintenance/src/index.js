@@ -1,6 +1,10 @@
 import {createGearMaintenanceBudget,GEAR_MAINTENANCE_DEADLINE_MS,GEAR_MAINTENANCE_INVOCATION_DB_OPERATIONS,GEAR_MAINTENANCE_RETRY_MS,runGearMaintenance} from '../../lib/gear-maintenance.mjs';
 import {sendMaintenanceAlert,validateMaintenanceAlertEnvironment} from '../../lib/gear-maintenance-alert.mjs';
+import {sendRenewalReminders} from '../../lib/gear-renewal-reminders.mjs';
 
+const DAILY_CRON='0 11 * * *';
+const REMINDER_CRON='17 * * * *';
+const REMINDER_STATE='gear-reminder-status-v1';
 const STATE_KEY='gear-maintenance-status-v1';
 const RECONCILIATION_CURSOR_KEY='gear-photo-reconciliation-cursors-v1';
 const PHOTO_PURPOSES=['gear-photo-quarantine','gear-photo'];
@@ -12,8 +16,8 @@ function validateBindings(env){
   validateMaintenanceAlertEnvironment(env);
 }
 
-async function state(env){
-  const value=await env.GEAR_MAINTENANCE_STATE.get(STATE_KEY,{type:'json'});
+async function state(env,key=STATE_KEY){
+  const value=await env.GEAR_MAINTENANCE_STATE.get(key,{type:'json'});
   return value&&value.failing===true&&typeof value.episode==='string'?value:null;
 }
 
@@ -54,22 +58,22 @@ async function maintenanceAttempt(env,run,now,budget){
   }
 }
 
-async function recordFailure(env,at,send){
-  let current=await state(env);
+async function recordFailure(env,at,send,key=STATE_KEY){
+  let current=await state(env,key);
   if(!current){
     current={failing:true,alerted:false,episode:crypto.randomUUID(),failedAt:at};
-    await env.GEAR_MAINTENANCE_STATE.put(STATE_KEY,JSON.stringify(current));
+    await env.GEAR_MAINTENANCE_STATE.put(key,JSON.stringify(current));
   }
   if(!current.alerted){
-    await send({kind:'failure',episode:current.episode,at},env);
-    await env.GEAR_MAINTENANCE_STATE.put(STATE_KEY,JSON.stringify({...current,alerted:true}));
+    await send({kind:'failure',episode:current.episode,at,...(key===REMINDER_STATE?{job:'reminders'}:{})},env);
+    await env.GEAR_MAINTENANCE_STATE.put(key,JSON.stringify({...current,alerted:true}));
   }
 }
 
-async function recordRecovery(env,at,send){
-  const current=await state(env);if(!current)return;
-  if(current.alerted)await send({kind:'recovery',episode:current.episode,at},env);
-  await env.GEAR_MAINTENANCE_STATE.delete(STATE_KEY);
+async function recordRecovery(env,at,send,key=STATE_KEY){
+  const current=await state(env,key);if(!current)return;
+  if(current.alerted)await send({kind:'recovery',episode:current.episode,at,...(key===REMINDER_STATE?{job:'reminders'}:{})},env);
+  await env.GEAR_MAINTENANCE_STATE.delete(key);
 }
 
 export async function runScheduledGearMaintenance(env,{now=Date.now,delay=sleep,run=runGearMaintenance,send=sendMaintenanceAlert}={}){
@@ -95,8 +99,18 @@ export async function runScheduledGearMaintenance(env,{now=Date.now,delay=sleep,
   return {...result,retried};
 }
 
+async function runHourlyReminders(env,scheduledTime,{reminders=sendRenewalReminders,send=sendMaintenanceAlert,now=Date.now}={}){
+  try{await reminders(env,{now:scheduledTime});}
+  catch(error){await recordFailure(env,now(),send,REMINDER_STATE);throw error;}
+  await recordRecovery(env,now(),send,REMINDER_STATE);
+}
+
 export const createGearMaintenanceWorker=(dependencies={})=>({
-  async scheduled(_controller,env,ctx){ctx.waitUntil(runScheduledGearMaintenance(env,dependencies));},
+  async scheduled(controller,env,ctx){
+    if(controller?.cron===REMINDER_CRON)ctx.waitUntil(runHourlyReminders(env,controller.scheduledTime,dependencies));
+    else if(controller?.cron===DAILY_CRON)ctx.waitUntil(runScheduledGearMaintenance(env,dependencies));
+    else console.error('Skipping unrecognized Gear maintenance schedule.');
+  },
 });
 
 export default createGearMaintenanceWorker();

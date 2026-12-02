@@ -79,3 +79,23 @@ test('management listing routes reject malformed transport, stale access, missin
 test('management listing Pages modules expose only POST handlers',()=>{
   for(const route of [listingRoute,listingsRoute])assert.deepEqual(Object.keys(route).filter(key=>key.startsWith('onRequest')),['onRequestPost']);
 });
+test('renew enforces session, CSRF, listing scope, status, and expiration window',async()=>{
+ const db=openLocalDatabase();try{
+  const id=await publish(db),other=await publish(db,{title:'Other'});
+  const access=await redeemManagementLink(db,(await issuePostVerificationManagementLink(db,id,100)).token,150);
+  const path='/api/gear/management/listing',handle=createManagementListingHandler({now:()=>200});
+  const renew=async(target=id,auth=access)=>(await handle(context(request(path,{id:target,action:'renew'},auth),db))).status;
+  assert.equal(await renew(),409);
+  db.sqlite.prepare('UPDATE gear_listings SET expires_at=1000').run();
+  assert.equal(await renew(other),409);assert.equal(await renew(id,{}),401);
+  assert.equal(await renew(id,{...access,csrf:CSRF}),403);
+  for(const status of ['closed','removed','expired']){
+   db.sqlite.prepare('UPDATE gear_listings SET status=? WHERE id=?').run(status,id);
+   assert.equal(await renew(),409);
+  }
+  db.sqlite.prepare("UPDATE gear_listings SET status='available',expires_at=200 WHERE id=?").run(id);
+  assert.equal(await renew(),409);
+  db.sqlite.prepare('UPDATE gear_listings SET expires_at=1000 WHERE id=?').run(id);
+  assert.equal(await renew(),200);assert.equal(await renew(),409);
+ }finally{db.close();}
+});

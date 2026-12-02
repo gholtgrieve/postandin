@@ -17,6 +17,7 @@ anonymous two-way relay.
 - A listing may contain up to six photos and one chosen main photo.
 - A seller may have at most ten active listings, including pending listings.
 - Listings expire after 30 days.
+- During the final three days, sellers can renew an available or pending listing for another 30 days from its current expiration. The hourly reminder emails a link to My listings. Opening the link leaves the listing unchanged until the seller confirms the action.
 - Publication requires email verification.
 - Seller management uses revocable private credentials and authenticated
   sessions.
@@ -42,7 +43,7 @@ the same choices. `lib/gear-validation.mjs` owns server content validation.
 
 ## Lifecycle
 
-Closed listings may be relisted and expired listings may be renewed, subject to
+Closed and expired listings may be relisted, subject to
 current limits and duplicate checks. Seller deletion hides a listing immediately
 and provides a 30-day recovery window before permanent cleanup. Owner moderation
 and deletion can revoke access. A listing cannot be renewed while removed; a

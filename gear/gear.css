@@ -244,3 +244,5 @@ body{min-height:100vh}
   #pi-gear-preview .pi-price{font-size:25px}
   #pi-gear-preview .pi-money{overflow-wrap:anywhere}
 }
+
+#pi-post-title { overflow-wrap: anywhere; }
