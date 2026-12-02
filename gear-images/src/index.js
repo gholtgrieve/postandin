@@ -58,6 +58,7 @@ export function createGearImagesWorker({create=createPrivateGearPhotoUpload,sani
         if(error.code==='pending')return json(409,{error:'pending'});
         if(error.code==='unavailable')return json(503,{error:'unavailable'});
         if(error.code==='config'||url.pathname==='/internal/gear/photos/upload')return json(503,{error:'unavailable',...(error.cleanupProviderIds.length?{cleanupProviderIds:error.cleanupProviderIds}:{})});
+        console.warn('Gear photo finalization rejected.',error.code);
         return json(422,{error:'rejected',cleanupProviderIds:error.cleanupProviderIds});
       }
       console.error('Gear Images operation failed. unexpected');return json(503,{error:'Photo service unavailable.'});

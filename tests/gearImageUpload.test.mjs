@@ -95,11 +95,36 @@ test('downloads private quarantine, uses streams, uploads verified output and de
   assert.deepEqual(calls.map(call=>call[0]),['details','bytes','info','input','transform','output','upload','delete']);
   assert.deepEqual(calls[2][1],source);
   assert.deepEqual(await streamBytes(calls[3][1]),source);
-  assert.deepEqual(calls[4][1],{width:1600,height:1600,fit:'scale-down'});
+  assert.deepEqual(calls[4][1],{width:800});
   assert.deepEqual(calls[5][1],{format:'image/webp',quality:85,anim:false});
   assert.deepEqual(calls[6][1],output);assert.notDeepEqual(calls[6][1],source);
   assert.deepEqual(calls[6][2],{filename:'gear-photo.webp',requireSignedURLs:true,metadata:{purpose:'gear-photo',source:quarantineId}});
   assert.equal(records.has(quarantineId),false);assert.equal(records.has(providerId),true);
+});
+
+test('finalization strips declared EXIF and XMP and stores only the validated image',async()=>{
+  for(const [flags,metadata] of [[8,[chunk('EXIF',[1])]],[4,[chunk('XMP ',[2,3])]],[12,[chunk('EXIF',[1]),chunk('XMP ',[2,3])]]]){
+    const encoded=container([vp8x(800,600,flags),vp8(),...metadata]);
+    const fixture=bindings({input:()=>({transform(){return this;},async output(){return {response:()=>new Response(encoded,{headers:{'content-type':'image/webp'}})};}})});
+    await sanitizeQuarantinedHostedImage(fixture.images,quarantineId);
+    assert.deepEqual(fixture.records.get(providerId).bytes,container([vp8x(800,600),vp8()]));
+  }
+});
+
+test('metadata cleanup preserves alpha and rejects malformed metadata without storing bytes',async()=>{
+  const header=vp8x(800,600,8),image=vp8(),exif=chunk('EXIF',[1]);
+  const wrongLength=container([header,image,exif]);wrongLength[4]^=1;
+  for(const encoded of [container([header,exif,image]),container([header,image]),
+    container([header,image,exif,exif]),container([header,image,exif,chunk('JUNK',[1])]),wrongLength]){
+    const fixture=bindings({input:()=>({transform(){return this;},async output(){return {response:()=>new Response(encoded,{headers:{'content-type':'image/webp'}})};}})});
+    await assert.rejects(sanitizeQuarantinedHostedImage(fixture.images,quarantineId),error=>error.code==='encode');
+    assert.equal(fixture.records.size,0);
+    assert.ok(!fixture.calls.some(([operation])=>operation==='upload'));
+  }
+  const alpha=chunk('ALPH',[0]),encoded=container([vp8x(800,600,24),alpha,image,exif]);
+  const fixture=bindings({input:()=>({transform(){return this;},async output(){return {response:()=>new Response(encoded,{headers:{'content-type':'image/webp'}})};}})});
+  await sanitizeQuarantinedHostedImage(fixture.images,quarantineId);
+  assert.deepEqual(fixture.records.get(providerId).bytes,container([vp8x(800,600,16),alpha,image]));
 });
 
 test('WebP verifier accepts bounded lossy, alpha, lossless and extended lossless output',()=>{
@@ -188,13 +213,13 @@ test('input and output size limits are inclusive and output dimensions must matc
   assert.deepEqual(await sanitizeQuarantinedHostedImage(scaled.images,quarantineId),{providerId,cleanupProviderIds:[]});
 
   const rotated=bindings({info:async()=>({width:3024,height:4032})});
-  rotated.images.input=()=>({transform(){return this;},async output(){return {response:()=>new Response(webp(1600,1200),{headers:{'content-type':'image/webp'}})};}});
+  rotated.images.input=()=>({transform(options){assert.deepEqual(options,{height:1600});return this;},async output(){return {response:()=>new Response(webp(1200,1600),{headers:{'content-type':'image/webp'}})};}});
   assert.deepEqual(await sanitizeQuarantinedHostedImage(rotated.images,quarantineId),{providerId,cleanupProviderIds:[]});
 
-  for(const [width,height,outWidth,outHeight] of [[4032,3024,1600,1203],[12000,2000,1600,267],[12000,1,1600,1]]){
+  for(const [width,height,outWidth,outHeight] of [[3024,4032,1600,1200],[4032,3024,1600,1203],[12000,2000,1600,267],[12000,1,1600,1]]){
     const fixture=bindings({info:async()=>({width,height})});
     fixture.images.input=()=>({transform(){return this;},async output(){return {response:()=>new Response(webp(outWidth,outHeight),{headers:{'content-type':'image/webp'}})};}});
-    if(outHeight===1203)await assert.rejects(sanitizeQuarantinedHostedImage(fixture.images,quarantineId),error=>error.code==='encode');
+    if(outHeight===1203||width===3024)await assert.rejects(sanitizeQuarantinedHostedImage(fixture.images,quarantineId),error=>error.code==='encode');
     else assert.deepEqual(await sanitizeQuarantinedHostedImage(fixture.images,quarantineId),{providerId,cleanupProviderIds:[]});
   }
 });
