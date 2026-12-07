@@ -32,17 +32,17 @@ test('goal video library remains direct-link and non-indexed', () => {
   }
 });
 
-test('goal video library exposes only the 58 bounded reviewed clips', () => {
-  assert.match(goalPage, /58 reviewed Seattle goals across 25 games/);
-  assert.equal((goalPage.match(/<section class="game-section"/g) ?? []).length, 25);
-  assert.equal((goalPage.match(/<video controls playsinline preload="none"/g) ?? []).length, 58);
-  assert.equal((goalPage.match(/<source src="https:\/\/media\.postandin\.com\/mets\/2026-27\//g) ?? []).length, 58);
-  assert.equal((goalPage.match(/poster="https:\/\/media\.postandin\.com\/mets\/2026-27\//g) ?? []).length, 58);
+test('goal video library exposes the 60 bounded reviewed clips', () => {
+  assert.match(goalPage, /60 reviewed Seattle goals across 26 games/);
+  assert.equal((goalPage.match(/<section class="game-section"/g) ?? []).length, 26);
+  assert.equal((goalPage.match(/<video controls playsinline preload="none"/g) ?? []).length, 60);
+  assert.equal((goalPage.match(/<source src="https:\/\/media\.postandin\.com\/mets\/2026-27\//g) ?? []).length, 60);
+  assert.equal((goalPage.match(/poster="https:\/\/media\.postandin\.com\/mets\/2026-27\//g) ?? []).length, 60);
 
   const videoUrls = [...goalPage.matchAll(/<source src="([^"]+\.mp4)" type="video\/mp4">/g)].map((match) => match[1]);
   const posterUrls = [...goalPage.matchAll(/poster="([^"]+\.jpg)"/g)].map((match) => match[1]);
-  assert.equal(new Set(videoUrls).size, 58);
-  assert.equal(new Set(posterUrls).size, 58);
+  assert.equal(new Set(videoUrls).size, 60);
+  assert.equal(new Set(posterUrls).size, 60);
   for (const url of [...videoUrls, ...posterUrls]) {
     assert.match(url, /^https:\/\/media\.postandin\.com\/mets\/2026-27\/\d{4}-\d{2}-\d{2}-[a-z-]+\/goal-\d+\/v\d+\/goal-\d+\.(?:mp4|jpg)$/);
   }
@@ -57,6 +57,7 @@ test('goal video library uses the corrected Haglöf spelling', () => {
 test('games and timeline links are reverse chronological and mutually valid', () => {
   const sectionIds = [...goalPage.matchAll(/<section class="game-section" id="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(sectionIds, [
+    'game-2026-12-04-utah',
     'game-2026-11-22-new-mexico',
     'game-2026-11-21-new-mexico',
     'game-2026-11-15-tri-cities',
@@ -86,7 +87,7 @@ test('games and timeline links are reverse chronological and mutually valid', ()
 
   const linkMatches = [...statsPage.matchAll(/class="timeline-video-link" href="\/mets-16aa-goals\/#([^"]+)" aria-label="([^"]+)"><svg class="timeline-video-icon"[^>]+><path[^>]+\/><\/svg>(Goal videos?)<\/a>/g)];
   const links = linkMatches.map((match) => match[1]);
-  assert.equal(links.length, 25);
+  assert.equal(links.length, 26);
   assert.deepEqual(new Set(links), new Set(sectionIds));
 
   for (const match of linkMatches) {
@@ -95,8 +96,8 @@ test('games and timeline links are reverse chronological and mutually valid', ()
     const section = goalPage.slice(sectionStart, nextSection < 0 ? undefined : nextSection);
     const clipCount = (section.match(/<video controls/g) ?? []).length;
     assert.equal(match[3], clipCount === 1 ? 'Goal video' : 'Goal videos', match[1]);
-    assert.match(match[2], /from (?:September|October|November)/);
+    assert.match(match[2], /from (?:September|October|November|December)/);
   }
   assert.doesNotMatch(statsPage, /Goal videos \(\d+\)/);
-  assert.equal((statsPage.match(/class="timeline-video-icon"[^>]+aria-hidden="true" focusable="false"/g) ?? []).length, 25);
+  assert.equal((statsPage.match(/class="timeline-video-icon"[^>]+aria-hidden="true" focusable="false"/g) ?? []).length, 26);
 });

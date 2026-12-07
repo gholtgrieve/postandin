@@ -77,8 +77,8 @@ test('team stats page exposes the expected season table without plus-minus', () 
   assert.match(statsPage, /<span class="stat-label">Games<\/span><span class="stat-value">30<\/span>/);
   assert.match(statsPage, /<span class="stat-value">9-18-3<\/span>/);
   assert.match(statsPage, /<span class="stat-value">70 \/ 100<\/span>/);
-  assert.match(statsPage, /Mateus Mendes<\/td><td>F<\/td><td>30<\/td><td>13<\/td>/);
-  assert.match(statsPage, /Jesper Clark<\/td><td>F<\/td><td>30<\/td><td>12<\/td>/);
+  assert.match(statsPage, /Mateus Mendes<\/td><td>F<\/td><td>30<\/td><td class="stat-switch" data-reviewed="12" data-official="13">12<\/td>/);
+  assert.match(statsPage, /Jesper Clark<\/td><td>F<\/td><td>30<\/td><td class="stat-switch" data-reviewed="13" data-official="12">13<\/td>/);
   assert.ok(statsPage.indexOf('Joshua Haglöf McCallum') < statsPage.indexOf('Cruz Bugeaud'));
   assert.match(statsPage, /Chase Pocholski<\/td><td>D<\/td><td>25<\/td>.*<td>16<\/td><td>62<\/td>/);
   assert.match(statsPage, /Joshua Haglöf McCallum<\/td><td>D<\/td><td>23<\/td>.*<td>7<\/td><td>25<\/td>/);
@@ -123,12 +123,12 @@ test('player table keeps the compact public columns for every active player', ()
       assert.equal(cell.text, reviewedValue);
     }
   }
-  assert.match(statsPage, /58 of 70 goals have been reviewed by video/);
+  assert.match(statsPage, /60 of 70 goals have been reviewed by video/);
   assert.match(statsPage, /data-player-table data-stat-view="reviewed"/);
   assert.match(statsPage, /data-stat-view="reviewed" aria-pressed="true">Video reviewed/);
   assert.match(statsPage, /data-stat-view="official" aria-pressed="false">Official/);
-  assert.match(statsPage, /Mateus Mendes[\s\S]*?data-reviewed="6" data-official="8">6<\/td>[\s\S]*?data-reviewed="19" data-official="21">19<\/td>/);
-  assert.match(statsPage, /Joshua Haglöf McCallum[\s\S]*?data-reviewed="3" data-official="1">3<\/td>[\s\S]*?data-reviewed="5" data-official="3">5<\/td>/);
+  assert.match(statsPage, /Mateus Mendes[\s\S]*?data-reviewed="7" data-official="8">7<\/td>[\s\S]*?data-reviewed="19" data-official="21">19<\/td>/);
+  assert.match(statsPage, /Joshua Haglöf McCallum[\s\S]*?data-reviewed="2" data-official="1">2<\/td>[\s\S]*?data-reviewed="4" data-official="3">4<\/td>/);
   assert.ok(playerTable.indexOf('Sebastian Salmon') < playerTable.indexOf('Eliot Osborn'));
   assert.ok(playerTable.indexOf('Joshua Haglöf McCallum') < playerTable.indexOf('Cruz Bugeaud'));
   assert.ok(playerTable.indexOf('Joshua Haglöf McCallum') < playerTable.indexOf('Chase Pocholski'));
@@ -252,7 +252,7 @@ test('coach-review analytics preserve the basic tables and label data limitation
   assert.doesNotMatch(statsPage, /id="misconducts-title"/);
   assert.doesNotMatch(statsPage, /Goaltender workload|class="workload-row"/);
   assert.doesNotMatch(statsPage, /All eighteen games share a thirty-goal scale|Period-level shot totals are available for eight games/);
-  assert.match(statsPage, /58 of 70 goals have been reviewed by video, with 31 corrections/);
+  assert.match(statsPage, /60 of 70 goals have been reviewed by video, with 33 corrections/);
   assert.match(statsPage, /Video-reviewed totals use confirmed corrections; official totals come directly from scoresheets or the NWAHL webpage/);
   assert.doesNotMatch(statsPage, /Misconducts and game misconducts are each counted as separate penalties/);
   assert.doesNotMatch(statsPage, /Shot location and high-danger chances are not currently tracked/);

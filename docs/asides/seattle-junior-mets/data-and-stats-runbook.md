@@ -521,7 +521,9 @@ opponent's location or region that matches existing files. Examples include
 canonical filename in `game_videos`; preserve any earlier local filename in
 `legacy_filename`, or repeat the canonical filename there when the file was
 named correctly from the start. Insert the `game_videos` row in the same
-migration that first inventories or reviews the video. Historical
+migration that first inventories or reviews the video. Set
+`game_videos.recorded_on` to the date the entry was added to the inventory.
+The game date comes from `games.game_date`. Historical
 `goal_attributions.source_reference` values are immutable provenance and do
 not need to be rewritten when a local file is renamed. The review queue's
 `video_source_reference` column uses the game's canonical filename when an
@@ -545,6 +547,18 @@ Use:
 
 `probable` and `unresolved` reviews remain visible in the audit queue but do not
 replace official credit in `published_goal_attributions`.
+
+For every correction that changes player statistics, record the specific
+evidence and reason in `source_discrepancies.resolution_basis`. For scoring
+changes, also save the relevant play sequence in the immutable video-review
+notes. Explain why each player gained, lost, or changed credit, and include
+the video time range when available. If a historical reason is unavailable,
+record that gap and preserve the confirmed result. Prioritize removals and
+reassignments when revisiting older reviews.
+
+The team plans to add a subpage linked from the stats page that explains why
+reviewed scoring credit changed. Use the documented play sequences and
+evidence as the source for that future page.
 
 ### Correct an existing review
 
