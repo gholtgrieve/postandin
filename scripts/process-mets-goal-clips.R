@@ -57,7 +57,7 @@ mets_validate_media_keys <- function(row) {
     stem, row$version, stem
   )
   if (!grepl(paste0(prefix, "\\.mp4$"), row$media_key) ||
-      !grepl(paste0(prefix, "\\.jpg$"), row$poster_key)) {
+      !grepl(paste0(prefix, "(-720p)?\\.jpg$"), row$poster_key)) {
     stop(sprintf("Invalid versioned media key for goal %s.", row$goal_id), call. = FALSE)
   }
   invisible(TRUE)
@@ -65,7 +65,9 @@ mets_validate_media_keys <- function(row) {
 
 process_mets_goal_clips <- function(database_path, videos_dir, output_dir, overwrite = FALSE) {
   ffmpeg <- mets_find_command("ffmpeg", c("/opt/local/bin/ffmpeg7", "/opt/homebrew/bin/ffmpeg"))
+  ffprobe <- mets_find_command("ffprobe", c("/opt/local/bin/ffprobe7", "/opt/homebrew/bin/ffprobe"))
   if (!nzchar(ffmpeg)) stop("FFmpeg is required.", call. = FALSE)
+  if (!nzchar(ffprobe)) stop("FFprobe is required.", call. = FALSE)
   database_path <- normalizePath(path.expand(database_path), winslash = "/", mustWork = TRUE)
   videos_dir <- normalizePath(path.expand(videos_dir), winslash = "/", mustWork = TRUE)
   output_dir <- normalizePath(path.expand(output_dir), winslash = "/", mustWork = FALSE)
@@ -76,12 +78,29 @@ process_mets_goal_clips <- function(database_path, videos_dir, output_dir, overw
     message("No ready clips.")
     return(invisible(rows))
   }
+  for (filename in unique(rows$source_video_filename)) {
+    source <- file.path(videos_dir, filename)
+    size <- file.info(source)$size
+    if (is.na(size) || size == 0) {
+      stop(sprintf("Original recording is unavailable locally: %s", source), call. = FALSE)
+    }
+    height <- mets_run(ffprobe, c(
+      "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height",
+      "-of", "csv=p=0", source
+    ), "Source video probe")
+    source_height <- suppressWarnings(as.integer(height))
+    if (!isTRUE(source_height > 0L)) {
+      stop(sprintf("Could not read the original recording resolution: %s", source), call. = FALSE)
+    }
+    if (source_height < 1440L) {
+      message(sprintf("Scaling %sp original to 1440p: %s", source_height, filename))
+    }
+  }
   results <- vector("list", nrow(rows))
   for (index in seq_len(nrow(rows))) {
     row <- rows[index, ]
     mets_validate_media_keys(row)
     source <- file.path(videos_dir, row$source_video_filename)
-    if (!file.exists(source)) stop(sprintf("Missing source video: %s", source), call. = FALSE)
     start_seconds <- mets_timestamp_seconds(row$clip_start_timestamp)
     end_seconds <- mets_timestamp_seconds(row$clip_end_timestamp)
     anchor_seconds <- mets_timestamp_seconds(row$anchor_timestamp)
@@ -104,16 +123,16 @@ process_mets_goal_clips <- function(database_path, videos_dir, output_dir, overw
       "-hide_banner", "-loglevel", "error", "-ss", row$clip_start_timestamp,
       "-i", source, "-t", sprintf("%.3f", duration),
       "-map", "0:v:0", "-map", "0:a?",
-      "-vf", "scale=-2:720:force_original_aspect_ratio=decrease",
-      "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+      "-vf", "scale=-2:1440:flags=lanczos",
+      "-c:v", "libx264", "-preset", "fast", "-crf", "20",
       "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
       "-movflags", "+faststart", "-y", clip_path
     ), sprintf("Goal %s video encoding", row$goal_id))
     mets_run(ffmpeg, c(
       "-hide_banner", "-loglevel", "error", "-ss", row$anchor_timestamp,
       "-i", source, "-frames:v", "1",
-      "-vf", "scale=-2:720:force_original_aspect_ratio=decrease",
-      "-q:v", "2", "-y", poster_path
+      "-vf", "scale=-2:720:flags=lanczos",
+      "-q:v", "4", "-y", poster_path
     ), sprintf("Goal %s poster encoding", row$goal_id))
 
     results[[index]] <- data.frame(

@@ -9,6 +9,12 @@ valid_row <- data.frame(
 )
 stopifnot(isTRUE(mets_validate_media_keys(valid_row)))
 
+replacement_row <- valid_row
+replacement_row$poster_key <- sub(".jpg", "-720p.jpg", replacement_row$poster_key, fixed = TRUE)
+stopifnot(isTRUE(mets_validate_media_keys(replacement_row)))
+replacement_row$poster_key <- sub("/v1/", "/v2/", replacement_row$poster_key, fixed = TRUE)
+stopifnot(inherits(try(mets_validate_media_keys(replacement_row), silent = TRUE), "try-error"))
+
 invalid_row <- valid_row
 invalid_row$media_key <- sub("/v1/", "/v2/", invalid_row$media_key, fixed = TRUE)
 invalid_result <- try(mets_validate_media_keys(invalid_row), silent = TRUE)

@@ -44,7 +44,7 @@ test('goal video library exposes the 60 bounded reviewed clips', () => {
   assert.equal(new Set(videoUrls).size, 60);
   assert.equal(new Set(posterUrls).size, 60);
   for (const url of [...videoUrls, ...posterUrls]) {
-    assert.match(url, /^https:\/\/media\.postandin\.com\/mets\/2026-27\/\d{4}-\d{2}-\d{2}-[a-z-]+\/goal-\d+\/v\d+\/goal-\d+\.(?:mp4|jpg)$/);
+    assert.match(url, /^https:\/\/media\.postandin\.com\/mets\/2026-27\/\d{4}-\d{2}-\d{2}-[a-z-]+\/goal-\d+\/v\d+\/goal-\d+(?:\.mp4|(?:-720p)?\.jpg)$/);
   }
 });
 

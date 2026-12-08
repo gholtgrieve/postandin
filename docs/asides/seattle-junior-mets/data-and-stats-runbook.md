@@ -607,9 +607,11 @@ may carry only a midpoint timestamp; do not invent start or end boundaries.
    Run `process_mets_goal_clips()` with the private database, local `Videos/`
    directory, and a temporary output directory, then run
    `publish_mets_goal_clips()` with that output directory and the R2 bucket.
-   The script validates the source and bounds, produces a 720p H.264/AAC clip
-   and poster, refuses object overwrites, uploads both assets, and writes a TSV
-   manifest.
+   The processor validates the source and bounds, exports a 1440p H.264/AAC
+   clip and 720p JPEG poster, and writes a TSV manifest. Process each clip from
+   the best available original recording. Record when an original below 1440p
+   is enlarged to reach the export size. The publisher reads the manifest
+   and refuses to overwrite a remote object with different bytes.
 4. Verify every public MP4 and JPG URL before marking the database row
    `published`.
 5. Add published clips to `mets-16aa-goals/index.html` and link eligible games
@@ -632,6 +634,18 @@ node --test tests/metsGoalVideosVisibility.test.mjs
 
 The published page contains excerpts only. Never copy full game recordings
 into the Post & In repository or public object storage.
+
+To re-encode published clips, stage the next media version as ready in a
+temporary copy of the private database with new versioned object keys. Use
+the original recording and confirmed clip bounds. Keep the generated exports
+and manifest for upload retries. Once both URLs are verified, update the
+clip's version, media keys, and publication date in the private database and
+switch the video and poster references on the page.
+
+For a poster-only refresh, save the 720p JPEG under a new key ending in
+`-720p.jpg` in the current clip's version directory. After verifying the
+uploaded JPEG, update the database poster key and the page's `poster`
+attribute. Keep the existing clip file and version.
 
 ## Database validation suite
 
