@@ -105,7 +105,7 @@ test('Tri-Cities trip notes include the team lunch and WHL game', () => {
 
 test('Portland shows both Beaverton games and the Tigard room block', () => {
   const glance = travelPage.match(/<a class="glance-link" href="#portland">([\s\S]*?)<\/a>/)?.[1] ?? '';
-  const portland = travelPage.match(/<article class="trip" id="portland">([\s\S]*?)<\/article>/)?.[1] ?? '';
+  const portland = travelPage.match(/<article class="trip priority" id="portland">([\s\S]*?)<\/article>/)?.[1] ?? '';
   assert.match(glance, /Jan\. 9–10 · Arrive Saturday/);
   assert.match(glance, /Book by Dec\. 26/);
   assert.match(portland, /<span class="fact-label">Arrive<\/span><span class="fact-value">Saturday<\/span>/);
@@ -121,14 +121,9 @@ test('Portland shows both Beaverton games and the Tigard room block', () => {
   assert.match(portland, /class="game-arrival-note"/);
 });
 
-test('Albuquerque shows the expired group deadline without implying the rate is still available', () => {
-  const glance = travelPage.match(/<a class="glance-link" href="#new-mexico">([\s\S]*?)<\/a>/)?.[1] ?? '';
-  const albuquerque = travelPage.match(/<article class="trip(?: priority)?" id="new-mexico">([\s\S]*?)<\/article>/)?.[1] ?? '';
-  assert.match(travelPage, /Last updated: November 30, 2026/);
-  assert.match(glance, /<span class="status">Group deadline passed<\/span>/);
-  assert.doesNotMatch(glance, /Book by Nov\. 3/);
-  assert.match(albuquerque, /The group-rate deadline was November 3\. Check the booking link or call the hotel for current availability and rates\./);
-  assert.doesNotMatch(albuquerque, /Plan to book by November 3, 2026/);
+test('Albuquerque leads recent trips without expired booking actions', () => {
+  assert.doesNotMatch(travelPage, /href="#new-mexico"|GPC=AVJ/);
+  assert.match(travelPage, /Recent trips<\/p>\s*<details>\s*<summary>Albuquerque, New Mexico · December 3–6, 2026<\/summary>\s*<article class="trip" id="new-mexico">/);
 });
 
 test('Albuquerque team events use confirmed New Mexico local times', () => {
@@ -171,8 +166,8 @@ test('completed trips are collapsed after upcoming trips without expired booking
   assert.doesNotMatch(glance, /href="#tacoma"/);
   assert.doesNotMatch(glance, /href="#tri-cities"/);
   assert.doesNotMatch(glance, /href="#tri-cities-october"/);
-  assert.deepEqual([...travelPage.matchAll(/<article class="trip priority" id="([^"]+)">/g)].map(match => match[1]), ['new-mexico']);
-  assert.match(travelPage, /<article class="trip priority" id="new-mexico">\s*<header class="trip-heading"><p class="eyebrow">Next trip<\/p>/);
+  assert.deepEqual([...travelPage.matchAll(/<article class="trip priority" id="([^"]+)">/g)].map(match => match[1]), ['portland']);
+  assert.match(travelPage, /<article class="trip priority" id="portland">\s*<header class="trip-heading"><p class="eyebrow">Next trip<\/p>/);
   assert.doesNotMatch(travelPage, /Book by October 30 for the group rate|groupCode=111226SEA/);
   assert.ok(archiveStart > travelPage.indexOf('<article class="trip" id="gopher-state">'));
   assert.match(travelPage.slice(archiveStart), /<details>\s*<summary>Tri-Cities · November 12–15, 2026<\/summary>\s*<article class="trip" id="tri-cities">/);
