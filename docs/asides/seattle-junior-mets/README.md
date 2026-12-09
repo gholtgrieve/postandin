@@ -31,6 +31,10 @@ database for analysis and retrieval, but are not displayed in the public player
 table. Updates are manual. The page uses a dedicated, season-wide social preview
 image that does not require regeneration after each game.
 
+The Players section links to `/mets-16aa-stats/scoring-corrections/`, which
+shows the official and video-reviewed scoring lines, the play, and the
+supporting USA Hockey rules for documented changes in credit.
+
 Future agents must follow the canonical [data and statistics
 runbook](data-and-stats-runbook.md) when adding games, reconciling sources,
 recording video reviews, or refreshing the page.
@@ -48,7 +52,7 @@ The raw game recordings remain private. Public excerpts and poster images use
 versioned paths under `https://media.postandin.com/mets/2026-27/`. The private
 database is the source of truth for clip status and object keys.
 
-All three URLs are public to anyone who receives the link. `noindex` is not
+These URLs are public to anyone who receives the link. `noindex` is not
 access control.
 
 ## Schedule monitor

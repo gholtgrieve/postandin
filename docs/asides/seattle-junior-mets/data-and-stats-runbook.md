@@ -30,6 +30,7 @@ separate.
 | Goal review source | `goal-attribution-audit.Rmd` in the data repository |
 | Goal review output | `goal-attribution-audit.html` in the data repository |
 | Public stats page | `mets-16aa-stats/index.html` in the Post & In repository |
+| Scoring explanations | `mets-16aa-stats/scoring-corrections/index.html` in the Post & In repository |
 | Public goal-video page | `mets-16aa-goals/index.html` in the Post & In repository |
 | Goal-clip processing script | `scripts/process-mets-goal-clips.R` in the Post & In repository |
 | Aside documentation | `docs/asides/seattle-junior-mets/` in the Post & In repository |
@@ -556,9 +557,13 @@ the video time range when available. If a historical reason is unavailable,
 record that gap and preserve the confirmed result. Prioritize removals and
 reassignments when revisiting older reviews.
 
-The team plans to add a subpage linked from the stats page that explains why
-reviewed scoring credit changed. Use the documented play sequences and
-evidence as the source for that future page.
+Use `mets-16aa-stats/scoring-corrections/` to explain documented changes to
+goal and assist credit. Compare official and confirmed reviewed scoring lines,
+summarize the saved play sequence, and cite the applicable USA Hockey rule or
+casebook example. Include only changes to the scorer or assists with a
+documented reason. Keep the page linked from Players, out of the sitemap, and
+covered by the stats route's `noindex` rule. Update the explanations and public
+scoring pages together when publishing new attribution decisions.
 
 ### Correct an existing review
 

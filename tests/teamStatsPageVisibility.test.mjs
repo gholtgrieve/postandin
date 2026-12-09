@@ -34,6 +34,28 @@ test('team stats page remains direct-link and non-indexed', () => {
   }
 });
 
+test('scoring corrections stay unlisted and explain only changed credit', () => {
+  const path = '/mets-16aa-stats/scoring-corrections/';
+  const page = fs.readFileSync(`.${path}index.html`, 'utf8');
+  const goalVideos = fs.readFileSync('mets-16aa-goals/index.html', 'utf8');
+  assert.ok(statsPage.includes(`href="${path}">Scoring corrections</a>`));
+  assert.ok(page.includes('<meta name="robots" content="noindex, nofollow">'));
+  assert.ok(page.includes(`<link rel="canonical" href="https://postandin.com${path}">`));
+
+  const articles = [...page.matchAll(/<article class="correction" id="goal-(\d+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.ok(articles.length > 0);
+  assert.equal(new Set(articles.map(([, goal]) => goal)).size, articles.length);
+  for (const [, goal, article] of articles) {
+    const official = article.match(/<dt>Official<\/dt><dd>([^<]+)<\/dd>/)?.[1];
+    const reviewed = article.match(/<dt>Reviewed<\/dt><dd>([^<]+)<\/dd>/)?.[1];
+    assert.ok(official && reviewed);
+    assert.notDeepEqual(official.match(/#\d+/g), reviewed.match(/#\d+/g), `goal ${goal}`);
+    assert.match(article, />Rule 617\(a\)<\/a>/);
+    const clip = article.match(/href="(https:\/\/media\.postandin\.com\/mets\/[^" ]+\.mp4)"/)?.[1];
+    assert.ok(clip?.endsWith(`/goal-${goal}.mp4`) && goalVideos.includes(`src="${clip}"`));
+  }
+});
+
 test('team stats page provides a large social sharing preview', () => {
   assert.match(statsPage, /<meta property="og:image" content="https:\/\/postandin\.com\/mets-16aa-stats\/social-preview\.png">/);
   assert.match(statsPage, /<meta property="og:image:width" content="1200">/);
@@ -127,7 +149,7 @@ test('player table keeps the compact public columns for every active player', ()
   assert.match(statsPage, /data-player-table data-stat-view="reviewed"/);
   assert.match(statsPage, /data-stat-view="reviewed" aria-pressed="true">Video reviewed/);
   assert.match(statsPage, /data-stat-view="official" aria-pressed="false">Official/);
-  assert.match(statsPage, /Mateus Mendes[\s\S]*?data-reviewed="7" data-official="8">7<\/td>[\s\S]*?data-reviewed="19" data-official="21">19<\/td>/);
+  assert.match(statsPage, /Mateus Mendes[\s\S]*?data-reviewed="8" data-official="8">8<\/td>[\s\S]*?data-reviewed="20" data-official="21">20<\/td>/);
   assert.match(statsPage, /Joshua Haglöf McCallum[\s\S]*?data-reviewed="2" data-official="1">2<\/td>[\s\S]*?data-reviewed="4" data-official="3">4<\/td>/);
   assert.ok(playerTable.indexOf('Sebastian Salmon') < playerTable.indexOf('Eliot Osborn'));
   assert.ok(playerTable.indexOf('Joshua Haglöf McCallum') < playerTable.indexOf('Cruz Bugeaud'));
@@ -181,7 +203,7 @@ test('coach-review analytics preserve the basic tables and label data limitation
   assert.ok(seasonResults.indexOf('Oct 31') < seasonResults.indexOf('Sep 12'));
   assert.doesNotMatch(seasonResults, /Most recent games are shown first/);
   assert.doesNotMatch(seasonResults, /Seattle Junior's score is listed first/);
-  assert.match(statsPage, /period-label">P1<\/span> 23 · <span class="period-label">P2<\/span> 26 · <span class="period-label">P3<\/span> 21/);
+  assert.match(statsPage, /period-label">P1<\/span> 24 · <span class="period-label">P2<\/span> 26 · <span class="period-label">P3<\/span> 20/);
   assert.match(statsPage, /Goals by Period/);
   assert.doesNotMatch(statsPage, /Average goals per game in periods one, two, and three/);
   assert.match(statsPage, /<strong>167 minutes<\/strong>/);
@@ -252,7 +274,7 @@ test('coach-review analytics preserve the basic tables and label data limitation
   assert.doesNotMatch(statsPage, /id="misconducts-title"/);
   assert.doesNotMatch(statsPage, /Goaltender workload|class="workload-row"/);
   assert.doesNotMatch(statsPage, /All eighteen games share a thirty-goal scale|Period-level shot totals are available for eight games/);
-  assert.match(statsPage, /60 of 70 goals have been reviewed by video, with 33 corrections/);
+  assert.match(statsPage, /60 of 70 goals have been reviewed by video, with 32 corrections/);
   assert.match(statsPage, /Video-reviewed totals use confirmed corrections; official totals come directly from scoresheets or the NWAHL webpage/);
   assert.doesNotMatch(statsPage, /Misconducts and game misconducts are each counted as separate penalties/);
   assert.doesNotMatch(statsPage, /Shot location and high-danger chances are not currently tracked/);
