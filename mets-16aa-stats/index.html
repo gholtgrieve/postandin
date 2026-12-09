@@ -348,6 +348,26 @@ tbody tr:last-child td { border-bottom: 0; }
 .number { color: var(--ink2); }
 td:nth-child(2) { position: sticky; left: 0; z-index: 1; background: var(--panel); }
 tbody tr:nth-child(even) td:nth-child(2) { background: var(--card); }
+.recent-form-table {
+  min-width: 0;
+  margin-top: 12px;
+  font-size: clamp(12px, 2.6vw, 14px);
+}
+.recent-form-table th, .recent-form-table td { padding: 9px clamp(6px, 2vw, 12px); }
+.recent-form-table thead td { background: var(--ink); }
+.recent-form-table th:first-child { text-align: left; }
+.recent-form-table th:nth-child(2), .recent-form-table td:nth-child(2) { text-align: right; }
+.recent-form-table th[scope='row'] {
+  background: transparent;
+  color: var(--ink);
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.recent-form-table td:nth-child(2) { position: static; background: transparent; font-weight: 400; }
+.recent-form-table tbody tr:last-child th { border-bottom: 0; }
+.recent-form-table td:last-child { color: var(--mustard2); font-weight: 700; }
+.recent-form-detail { margin-top: 14px; color: var(--ink2); font-size: 13px; }
 .points { font-weight: 700; }
 .goalie-table { min-width: 560px; }
 .note { margin-top: 12px; color: var(--ink3); font-size: 12px; }
@@ -405,6 +425,24 @@ footer { padding: 22px 16px; background: var(--ink); color: var(--rule); font-si
           <h2 id="analytics-heading">Season Snapshot</h2>
         </div>
       </div>
+      <section class="chart-card" aria-labelledby="recent-form-title">
+        <h3 class="chart-title" id="recent-form-title">Recent Improvment</h3>
+        <table class="recent-form-table" aria-labelledby="recent-form-title">
+          <thead>
+            <tr><td></td><th scope="col">First 20 games</th><th scope="col">Last 10 games</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Record</th><td>3–15–2</td><td>6–3–1</td></tr>
+            <tr><th scope="row">Goals for per game</th><td>2.1</td><td>2.8</td></tr>
+            <tr><th scope="row">Goals against per game</th><td>3.8</td><td>2.4</td></tr>
+            <tr><th scope="row">Shots against per game</th><td>35.3</td><td>30.4</td></tr>
+            <tr><th scope="row">Goals per 100 shots</th><td>10.1</td><td>12.9</td></tr>
+            <tr><th scope="row">Times shorthanded per game</th><td>3.85</td><td>2.60</td></tr>
+            <tr><th scope="row">Power-play conversion</th><td>13.0%</td><td>21.7%</td></tr>
+          </tbody>
+        </table>
+        <p class="recent-form-detail">Seattle is allowing 1.4 fewer goals per game and scoring 0.7 more.</p>
+      </section>
       <div class="signal-grid" aria-label="Current practice signals">
         <article class="signal">
           <span class="signal-kicker">Shot volume</span>
