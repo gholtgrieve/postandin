@@ -145,11 +145,11 @@ test('player table keeps the compact public columns for every active player', ()
       assert.equal(cell.text, reviewedValue);
     }
   }
-  assert.match(statsPage, /60 of 70 goals have been reviewed by video/);
+  assert.match(statsPage, /70 of 70 goals have been reviewed by video/);
   assert.match(statsPage, /data-player-table data-stat-view="reviewed"/);
   assert.match(statsPage, /data-stat-view="reviewed" aria-pressed="true">Video reviewed/);
   assert.match(statsPage, /data-stat-view="official" aria-pressed="false">Official/);
-  assert.match(statsPage, /Mateus Mendes[\s\S]*?data-reviewed="8" data-official="8">8<\/td>[\s\S]*?data-reviewed="20" data-official="21">20<\/td>/);
+  assert.match(statsPage, /Mateus Mendes[\s\S]*?data-reviewed="9" data-official="8">9<\/td>[\s\S]*?data-reviewed="21" data-official="21">21<\/td>/);
   assert.match(statsPage, /Joshua Haglöf McCallum[\s\S]*?data-reviewed="2" data-official="1">2<\/td>[\s\S]*?data-reviewed="4" data-official="3">4<\/td>/);
   assert.ok(playerTable.indexOf('Sebastian Salmon') < playerTable.indexOf('Eliot Osborn'));
   assert.ok(playerTable.indexOf('Joshua Haglöf McCallum') < playerTable.indexOf('Cruz Bugeaud'));
@@ -274,7 +274,7 @@ test('coach-review analytics preserve the basic tables and label data limitation
   assert.doesNotMatch(statsPage, /id="misconducts-title"/);
   assert.doesNotMatch(statsPage, /Goaltender workload|class="workload-row"/);
   assert.doesNotMatch(statsPage, /All eighteen games share a thirty-goal scale|Period-level shot totals are available for eight games/);
-  assert.match(statsPage, /60 of 70 goals have been reviewed by video, with 32 corrections/);
+  assert.match(statsPage, /70 of 70 goals have been reviewed by video, with 37 corrections/);
   assert.match(statsPage, /Video-reviewed totals use confirmed corrections; official totals come directly from scoresheets or the NWAHL webpage/);
   assert.doesNotMatch(statsPage, /Misconducts and game misconducts are each counted as separate penalties/);
   assert.doesNotMatch(statsPage, /Shot location and high-danger chances are not currently tracked/);
