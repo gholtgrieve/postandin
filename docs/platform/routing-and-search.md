@@ -59,6 +59,11 @@ with the other routing surfaces whenever a page or its visibility changes.
 Do not block a `noindex` page in `robots.txt`; the crawler must be able to read
 the directive.
 
+The public Ice Time pages fetch their session listings from `/api/schedule`.
+Keep that endpoint and its query-string variants crawlable so search engines can
+render the listings. The existing `/api/coaches` exception and the general
+`/api/` crawl block still apply.
+
 ## Missing routes
 
 `404.html` is required. Do not add a catch-all 200 redirect. Unknown paths,

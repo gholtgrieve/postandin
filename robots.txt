@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Allow: /api/coaches
+Allow: /api/schedule$
+Allow: /api/schedule?
 Disallow: /api/
 
 Sitemap: https://postandin.com/sitemap.xml
