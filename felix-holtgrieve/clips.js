@@ -12,8 +12,8 @@ export const clips = [
   {
     id: '2026-12-05-defensive-shift',
     internalRank: 7,
-    title: 'Defensive shift',
-    description: 'Felix Holtgrieve (#17) is highlighted at the start of a defensive shift against the New Mexico Ice Wolves.',
+    title: 'Angles and Finishes',
+    description: 'Felix Holtgrieve logs a strong defensive shift against the New Mexico Ice Wolves.',
     categories: ['defensive'],
     opponent: 'New Mexico Ice Wolves',
     date: '2026-12-05',
