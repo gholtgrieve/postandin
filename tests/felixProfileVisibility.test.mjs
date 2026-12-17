@@ -191,8 +191,8 @@ test('personal statement presents the reviewed player narrative near the top', (
 });
 
 test('clip library scaffolds categories, efficient previews, and full playback', () => {
-  assert.match(page, /src="\/felix-holtgrieve\/profile\.js\?v=22"/);
-  assert.match(profileScript, /from '\.\/clips\.js\?v=22'/);
+  assert.match(page, /src="\/felix-holtgrieve\/profile\.js\?v=23"/);
+  assert.match(profileScript, /from '\.\/clips\.js\?v=23'/);
   assert.match(profileScript, /import '\.\/watch-controls\.js\?v=1'/);
   for (const category of ['defensive', 'offensive', 'puck-movement', 'special-teams']) {
     assert.match(page, new RegExp(`data-category="${category}"`));
@@ -345,6 +345,7 @@ test('every clip has search-readable profile HTML and a dedicated watch page', (
     }
     const watchPosterSrc = clip.watchPosterSrc || clip.posterSrc;
     assert.match(watchPage, new RegExp(`<video[^>]+poster="${escapeRegExp(watchPosterSrc)}"[^>]+src="${escapeRegExp(clip.fullSrc)}"`));
+    assert.match(watchPage, new RegExp(`<a href="${escapeRegExp(clip.fullSrc)}">Download the full clip<\\/a>`));
     assert.match(watchPage, /<video data-custom-controls controls playsinline/);
     assert.match(watchPage, /href="\/felix-holtgrieve\/watch-controls\.css\?v=1"/);
     assert.match(watchPage, /src="\/felix-holtgrieve\/watch-controls\.js\?v=1"/);

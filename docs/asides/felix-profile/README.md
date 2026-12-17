@@ -35,6 +35,9 @@ versioned outputs to the dedicated media host through authenticated Wrangler.
 
 See [Felix clip workflow](media-workflow.md).
 
+See the [highlight reconstruction log](highlight-reconstruction.md) for
+source references, cuts, and marker settings for older clips.
+
 ## Privacy and publication
 
 - Do not commit source footage, official academic records, credentials, or
