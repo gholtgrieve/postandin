@@ -10,6 +10,22 @@ export const categoryLabels = Object.freeze({
 
 export const clips = [
   {
+    id: '2026-12-05-defensive-shift',
+    internalRank: 7,
+    title: 'Defensive shift',
+    description: 'Felix Holtgrieve (#17) is highlighted at the start of a defensive shift against the New Mexico Ice Wolves.',
+    categories: ['defensive'],
+    opponent: 'New Mexico Ice Wolves',
+    date: '2026-12-05',
+    uploadDate: '2026-12-17T11:12:50-08:00',
+    durationSeconds: 34,
+    pageSrc: '/felix-holtgrieve/video/2026-12-05-defensive-shift/',
+    posterSrc: 'https://media.postandin.com/felix/2026-27/2026-12-05-defensive-shift/v1/2026-12-05-defensive-shift.jpg',
+    previewSrc: 'https://media.postandin.com/felix/2026-27/2026-12-05-defensive-shift/v1/2026-12-05-defensive-shift-preview.mp4',
+    fullSrc: 'https://media.postandin.com/felix/2026-27/2026-12-05-defensive-shift/v1/2026-12-05-defensive-shift.mp4',
+    captionsSrc: '',
+  },
+  {
     id: '2026-11-01-high-slot-shot-block',
     internalRank: 7,
     title: 'High-slot shot block',
