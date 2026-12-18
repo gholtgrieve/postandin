@@ -99,7 +99,11 @@ draft reconstruction. A crop recovered by matching frames is approximate.
 
 ## November 1 vs. Spokane
 
-- Highlight: `2026-11-01-high-slot-shot-block`, published reference `v1`.
+The shot-block clip was removed from the highlights library and sitemap, and
+its watch page was retired. The reconstruction notes below preserve the edit.
+
+- Highlight: `2026-11-01-high-slot-shot-block`. The original `v1` edit
+  served as the reconstruction reference for the `v2` full clip.
 - Source: `2026-11-01_vs-spokane.mp4`, formerly `vs Spokane 110126.mp4`.
 - Cut: 20:35.000–20:39.000. Crop fractions `x = 0.20, y = 0.16,
   width = 0.60, height = 0.60`. Opening circle center is `(0.458, 0.29)`

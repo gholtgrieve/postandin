@@ -191,8 +191,8 @@ test('personal statement presents the reviewed player narrative near the top', (
 });
 
 test('clip library scaffolds categories, efficient previews, and full playback', () => {
-  assert.match(page, /src="\/felix-holtgrieve\/profile\.js\?v=23"/);
-  assert.match(profileScript, /from '\.\/clips\.js\?v=23'/);
+  assert.match(page, /src="\/felix-holtgrieve\/profile\.js\?v=24"/);
+  assert.match(profileScript, /from '\.\/clips\.js\?v=24'/);
   assert.match(profileScript, /import '\.\/watch-controls\.js\?v=1'/);
   for (const category of ['defensive', 'offensive', 'puck-movement', 'special-teams']) {
     assert.match(page, new RegExp(`data-category="${category}"`));
@@ -251,7 +251,6 @@ test('clip library renders by internal rank without displaying scores', () => {
   const expectedRanks = new Map([
     ['2026-10-18-goal-from-the-slot', 8],
     ['2026-12-05-defensive-shift', 7],
-    ['2026-11-01-high-slot-shot-block', 7],
     ['2026-10-24-power-play-goal-from-the-point', 7],
     ['2026-10-24-primary-assist-on-tipped-point-shot', 6],
     ['2026-10-31-stickhandling-to-centering-pass', 6],
@@ -261,7 +260,6 @@ test('clip library renders by internal rank without displaying scores', () => {
   const expectedIds = [
     '2026-10-18-goal-from-the-slot',
     '2026-12-05-defensive-shift',
-    '2026-11-01-high-slot-shot-block',
     '2026-10-24-power-play-goal-from-the-point',
     '2026-10-24-primary-assist-on-tipped-point-shot',
     '2026-10-31-stickhandling-to-centering-pass',
@@ -296,6 +294,8 @@ test('clip library renders by internal rank without displaying scores', () => {
   }
 
   const fallbackPositions = expectedIds.map((id) => page.indexOf(`data-clip-id="${id}"`));
+  assert.deepEqual([...page.matchAll(/data-clip-id="([^"]+)"/g)].map((match) => match[1]), expectedIds);
+  assert.ok(page.includes(`<p class="season-label">${clips.length} clips</p>`));
   assert.ok(fallbackPositions.every((position) => position >= 0), 'every ranked clip must have fallback HTML');
   assert.deepEqual(
     fallbackPositions,
@@ -304,6 +304,14 @@ test('clip library renders by internal rank without displaying scores', () => {
   );
   assert.doesNotMatch(page, /internalRank|data-rank|rank(?:ing)? score/i);
   assert.doesNotMatch(profileScript, /internalRank/);
+});
+
+test('the retired Spokane shot block is absent from the profile, sitemap, and watch pages', () => {
+  const retiredId = '2026-11-01-high-slot-shot-block';
+  assert.ok(!clipManifest.includes(retiredId));
+  assert.ok(!page.includes(retiredId));
+  assert.ok(!sitemap.includes(retiredId));
+  assert.ok(!fs.existsSync(`felix-holtgrieve/video/${retiredId}/index.html`));
 });
 
 test('every clip has search-readable profile HTML and a dedicated watch page', () => {
