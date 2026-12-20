@@ -112,6 +112,23 @@ its watch page was retired. The reconstruction notes below preserve the edit.
   173-frame runtime (about 5.767 seconds), with the first, last, and
   intermediate frames checked against the published edit.
 
+## December 5 vs. New Mexico
+
+- Highlight: `2026-12-05-defensive-shift` (“Angles and Finishes”).
+- Source: `2026-12-05_vs-new-mexico.mp4`, 3840 × 2160. The published
+  `v1` edit covers 33:59–34:30 and runs 34 seconds with two marker pauses.
+- The `v2` full clip preserves playback through 00:28, including the opening
+  circle and the second circle at 00:23. At 00:28 it rejoins the source at
+  34:24 and plays through 34:32 for 36 seconds total.
+- Tail reframing starts at playback 00:28.3 and eases to its final position
+  at 00:32.5. The source crop moves from 3456 × 1944 at (192, 144) to
+  2560 × 1440 at (0, 320), keeping the near-left corner and goal in view.
+  The glass and post briefly obscure the play in the source recording.
+- The tail uses the approved audio through 00:33.85 and a 50 ms crossfade to
+  source audio beginning at 34:29.8. The `v2` release includes a silent
+  640 × 360 hover preview with the same 36-second cut and uses the existing
+  `v1` poster, which matches the opening frame.
+
 ## December 17, 2026 media release
 
 The drafts are in the private `postandin/media/felix-clips/1440p-review`

@@ -1,4 +1,4 @@
-import { categoryLabels, rankedClips } from './clips.js?v=24';
+import { categoryLabels, rankedClips } from './clips.js?v=25';
 import './watch-controls.js?v=1';
 
 const clipGrid = document.querySelector('#clipGrid');

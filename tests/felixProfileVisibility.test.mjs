@@ -191,8 +191,8 @@ test('personal statement presents the reviewed player narrative near the top', (
 });
 
 test('clip library scaffolds categories, efficient previews, and full playback', () => {
-  assert.match(page, /src="\/felix-holtgrieve\/profile\.js\?v=24"/);
-  assert.match(profileScript, /from '\.\/clips\.js\?v=24'/);
+  assert.match(page, /src="\/felix-holtgrieve\/profile\.js\?v=25"/);
+  assert.match(profileScript, /from '\.\/clips\.js\?v=25'/);
   assert.match(profileScript, /import '\.\/watch-controls\.js\?v=1'/);
   for (const category of ['defensive', 'offensive', 'puck-movement', 'special-teams']) {
     assert.match(page, new RegExp(`data-category="${category}"`));
