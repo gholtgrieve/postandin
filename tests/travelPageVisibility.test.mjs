@@ -103,21 +103,25 @@ test('Tri-Cities trip notes include the team lunch and WHL game', () => {
   assert.doesNotMatch(notes[1], /<(?:img|iframe)\b/);
 });
 
-test('Portland shows both Beaverton games and the Tigard room block', () => {
+test('Portland shows both game venues and the Tigard room block', () => {
   const glance = travelPage.match(/<a class="glance-link" href="#portland">([\s\S]*?)<\/a>/)?.[1] ?? '';
   const portland = travelPage.match(/<article class="trip priority" id="portland">([\s\S]*?)<\/article>/)?.[1] ?? '';
   assert.match(glance, /Jan\. 9–10 · Arrive Saturday/);
-  assert.match(glance, /Book by Dec\. 26/);
+  assert.match(glance, /Group deadline passed/);
   assert.match(portland, /<span class="fact-label">Arrive<\/span><span class="fact-value">Saturday<\/span>/);
   assert.match(portland, /<span class="fact-label">Depart<\/span><span class="fact-value">Sunday<\/span>/);
   assert.doesNotMatch(portland, /Travel timing TBD/);
   assert.match(portland, /Hampton Inn &amp; Suites Portland-Tigard/);
   assert.match(portland, /\$119 per night/);
-  assert.match(portland, /Book by December 26 for the group rate/);
+  assert.match(portland, /The group-rate deadline was December 26/);
   assert.match(portland, /hilton\.com\/en\/attend-my-event\/seattlejuniormets2027\//);
-  assert.match(portland, /<time datetime="2027-01-09T18:30">6:30–8:00 PM<\/time>/);
+  assert.match(portland, /<time datetime="2027-01-09T15:15">3:15 PM<\/time>/);
   assert.match(portland, /<time datetime="2027-01-10T09:00">9:00–10:30 AM<\/time>/);
-  assert.equal((portland.match(/Winterhawks Skating Center · Beaverton/g) ?? []).length, 2);
+  const [, saturday, sunday] = portland.split('<div class="game-day">');
+  assert.match(saturday, /Saturday, January 9/);
+  assert.match(saturday, /Veterans Memorial Coliseum · Portland/);
+  assert.match(sunday, /Sunday, January 10/);
+  assert.match(sunday, /Winterhawks Skating Center · Beaverton/);
   assert.match(portland, /class="game-arrival-note"/);
 });
 
