@@ -375,9 +375,10 @@ h1 .accent { color: var(--mustard); }
 .back-link:focus-visible { text-decoration: underline; }
 
 .dc-rinks { grid-column: 1 / -1; }
-.dc-rinks iframe { width: 100%; height: clamp(230px, 36vw, 360px); border: 0; display: block; }
+#dc-rink-pins[hidden] { display: none; }
+#dc-rink-pins { width: 100%; height: clamp(230px, 36vw, 360px); border: 0; display: block; }
 .dc-rinks ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; list-style: none; padding: 0; margin: 12px 0 0; }
-.dc-rinks a { display: grid; gap: 4px; padding: 6px 12px; border-left: 3px solid var(--mustard); color: inherit; text-decoration: none; }
+.dc-rinks li a { display: grid; gap: 4px; padding: 6px 12px; border-left: 3px solid var(--mustard); color: inherit; text-decoration: none; }
 .dc-rinks a:hover strong, .dc-rinks a:focus-visible strong { text-decoration: underline; }
 .dc-rinks span, .dc-rinks small { font-size: 0.8rem; }
 .playoff-options { margin-top: 16px; }
@@ -436,6 +437,7 @@ body > footer {
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 </head>
 <body id="top">
 
@@ -567,8 +569,8 @@ body > footer {
             <div class="actions"><a class="action-link" href="https://gamesheetstats.com/seasons/17482/teams/612202/schedule?filter%5Bdivision%5D=94165" target="_blank" rel="noopener">Mets GameSheet schedule</a><a class="action-link" href="https://myhockeytournaments.com/locations/washington/congressional-cup-midwinter-classic" target="_blank" rel="noopener">Congressional Cup details</a></div>
           </section>
           <section class="trip-block dc-rinks" aria-labelledby="dc-rinks-title">
-            <h3 id="dc-rinks-title">Driving route between rinks</h3>
-            <iframe title="Google Maps directions between the three DC tournament rinks" loading="lazy" src="https://maps.google.com/maps?saddr=Mount+Vernon+Rec+Center+Alexandria+VA&amp;daddr=Haymarket+Iceplex+VA+to:The+St.+James+Springfield+VA&amp;output=embed"></iframe>
+            <h3 id="dc-rinks-title">Rinks &amp; Dulles Airport</h3>
+            <div id="dc-rink-pins" hidden role="region" aria-label="Map of the three tournament rinks and Washington Dulles International Airport"></div>
             <ol>
               <li><a href="https://www.google.com/maps/dir/?api=1&amp;destination=2017+Belle+View+Blvd%2C+Alexandria%2C+VA+22307" target="_blank" rel="noopener"><strong>Mount Vernon Rec Center</strong><span>Saturday · Monday semifinals</span><small>2017 Belle View Blvd, Alexandria, VA 22307</small></a></li>
               <li><a href="https://www.google.com/maps/dir/?api=1&amp;destination=15155+Washington+St%2C+Haymarket%2C+VA+20169" target="_blank" rel="noopener"><strong>Haymarket Iceplex</strong><span>Sunday</span><small>15155 Washington St, Haymarket, VA 20169</small></a></li>
@@ -877,5 +879,31 @@ body > footer {
 
 <footer>Seattle Junior Mets 16U AA travel information · Hosted by Post &amp; In</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script>
+  const rinkContainer = document.getElementById('dc-rink-pins');
+  if (window.L) {
+    rinkContainer.hidden = false;
+    const rinkMap = L.map(rinkContainer, { scrollWheelZoom: false, zoomSnap: 0.25 });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }).addTo(rinkMap);
+    const locations = [
+      ['Dulles Airport (IAD)', [38.947456, -77.459929], 'right'],
+      ['Mount Vernon Rec Center', [38.7743519, -77.0632792], 'bottom'],
+      ['Haymarket Iceplex', [38.8125556, -77.6400993], 'right'],
+      ['The St. James', [38.7981638, -77.1789023], 'top']
+    ];
+    for (const [name, location, direction] of locations) {
+      L.marker(location, { alt: name }).addTo(rinkMap)
+        .bindTooltip(name, { permanent: true, direction });
+    }
+    const bounds = L.latLngBounds(locations.map(([, location]) => location));
+    const fitLocations = () => rinkMap.fitBounds(bounds, { paddingTopLeft: [20, 48], paddingBottomRight: [82, 40] });
+    fitLocations();
+    rinkMap.on('resize', fitLocations);
+  }
+</script>
 </body>
 </html>
