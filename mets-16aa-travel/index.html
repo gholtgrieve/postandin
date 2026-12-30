@@ -374,6 +374,10 @@ h1 .accent { color: var(--mustard); }
 .back-link:hover,
 .back-link:focus-visible { text-decoration: underline; }
 
+.playoff-options { margin-top: 16px; }
+.playoff-options summary { cursor: pointer; font-weight: 600; }
+.playoff-options p, .playoff-options li { margin-top: 8px; }
+.playoff-options ul { padding-left: 1.3em; }
 .past-trips { margin-top: 42px; }
 .past-trips details > summary {
   min-height: 52px;
@@ -445,7 +449,7 @@ body > footer {
       <p class="eyebrow">Seattle Junior Mets 16U AA</p>
       <h1 id="page-title">Travel<br><span class="accent">Information</span></h1>
       <p class="season">2026–27 Season</p>
-      <p class="updated">Last updated: December 27, 2026</p>
+      <p class="updated">Last updated: December 30, 2026</p>
       <p class="update-note">Travel information will be updated as lodging and schedules are confirmed. All game times are local to the venue.</p>
     </div>
   </section>
@@ -465,7 +469,7 @@ body > footer {
           <a class="glance-link" href="#congressional-cup">
             <span class="glance-place">Washington, DC</span>
             <span class="glance-dates">Jan. 15–18 · Arrive Friday</span>
-            <span class="status">Expected 2–3 weeks out</span>
+            <span class="status">Games posted · Hotel TBD</span>
           </a>
         </li>
         <li>
@@ -527,11 +531,34 @@ body > footer {
           <div class="travel-fact"><span class="fact-label">Arrive</span><span class="fact-value">Friday</span></div>
           <div class="travel-fact"><span class="fact-label">Depart</span><span class="fact-value">Monday/Tuesday</span></div>
         </div>
-        <div class="trip-notes one-up">
-          <section class="trip-note">
-            <h3>Details expected 2–3 weeks before the event</h3>
-            <p>Game schedule, rink, and team hotel information will be posted here when received.</p>
-            <div class="actions"><a class="action-link" href="https://myhockeytournaments.com/locations/washington/congressional-cup-midwinter-classic" target="_blank" rel="noopener">Congressional Cup details</a></div>
+        <div class="trip-body">
+          <section class="trip-block">
+            <h3>Team lodging</h3>
+            <p class="lodging-name">Hotel TBD</p>
+          </section>
+          <section class="trip-block">
+            <h3>Games · Eastern time</h3>
+            <p class="game-arrival-note"><strong>Warmup-ready 1 hour before</strong>Listed times are game times. Players should arrive about 1 hour 15 minutes early so their hockey gear is stored in the locker room and they are in warmup attire, ready to begin pre-game warmups one hour before game time.</p>
+            <div class="games">
+              <div class="game-day"><p class="day-label">Saturday, January 16</p>
+                <div class="game"><time datetime="2027-01-16T14:40">2:40 PM</time><span class="matchup">Seattle Jr. Mets @ Lynchburg Coyotes</span><span class="venue">Mount Vernon Rec Center, Red</span></div>
+              </div>
+              <div class="game-day"><p class="day-label">Sunday, January 17</p>
+                <div class="game"><time datetime="2027-01-17T15:30">3:30 PM</time><span class="matchup">Nassau County Lions @ Seattle Jr. Mets</span><span class="venue">Haymarket Iceplex, North</span></div>
+                <div class="game"><time datetime="2027-01-17T21:30">9:30 PM</time><span class="matchup">Seattle Jr. Mets @ Richmond Hockey Club Rubino</span><span class="venue">Haymarket Iceplex, North</span></div>
+              </div>
+            </div>
+            <details class="playoff-options">
+              <summary>Monday, Jan. 18 playoffs · seeding TBD</summary>
+              <p>The Mets’ seed determines their first game. All times are Eastern.</p>
+              <ul>
+                <li><strong>10:00 AM</strong> · Semifinal, 1st vs. 4th · Mount Vernon Rec Center, Red</li>
+                <li><strong>10:30 AM</strong> · Semifinal, 2nd vs. 3rd · Mount Vernon Rec Center, Blue</li>
+                <li><strong>2:20 PM</strong> · Consolation, 5th vs. 6th · The St. James, South</li>
+                <li><strong>3:50 PM</strong> · Championship, semifinal winners · The St. James, South</li>
+              </ul>
+            </details>
+            <div class="actions"><a class="action-link" href="https://gamesheetstats.com/seasons/17482/teams/612202/schedule?filter%5Bdivision%5D=94165" target="_blank" rel="noopener">Mets GameSheet schedule</a><a class="action-link" href="https://myhockeytournaments.com/locations/washington/congressional-cup-midwinter-classic" target="_blank" rel="noopener">Congressional Cup details</a></div>
           </section>
         </div>
         <footer class="trip-footer"><a class="back-link" href="#trips">Back to trips ↑</a></footer>

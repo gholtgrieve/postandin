@@ -152,15 +152,16 @@ test('Medford shows the verified Homewood Suites room block', () => {
   assert.doesNotMatch(medford, /Hotel TBD/);
 });
 
-test('Washington, DC explains when schedule, rink, and hotel details are expected', () => {
+test('Washington, DC shows three Eastern-time games and a pending hotel', () => {
   const glance = travelPage.match(/<a class="glance-link" href="#congressional-cup">([\s\S]*?)<\/a>/)?.[1] ?? '';
   const washington = travelPage.match(/<article class="trip" id="congressional-cup">([\s\S]*?)<\/article>/)?.[1] ?? '';
-  assert.match(glance, /Expected 2–3 weeks out/);
-  assert.match(washington, /<div class="trip-notes one-up">/);
-  assert.match(washington, /Details expected 2–3 weeks before the event/);
-  assert.match(washington, /Game schedule, rink, and team hotel information will be posted here when received/);
-  assert.match(washington, /Congressional Cup details/);
-  assert.doesNotMatch(washington, /Hotel TBD|Airport guidance TBD|Schedule and rink TBD/);
+  assert.match(glance, /Games posted · Hotel TBD/);
+  assert.match(washington, /Games · Eastern time/);
+  assert.match(washington, /Hotel TBD/);
+  assert.doesNotMatch(washington, /Airport guidance TBD|Schedule and rink TBD/);
+  assert.match(washington, /2027-01-16T14:40[\s\S]*?Lynchburg Coyotes[\s\S]*?Mount Vernon Rec Center, Red/);
+  assert.match(washington, /2027-01-17T15:30[\s\S]*?Nassau County Lions[\s\S]*?Haymarket Iceplex, North/);
+  assert.match(washington, /2027-01-17T21:30[\s\S]*?Richmond Hockey Club Rubino[\s\S]*?Haymarket Iceplex, North/);
 });
 
 test('completed trips are collapsed after upcoming trips without expired booking actions', () => {
