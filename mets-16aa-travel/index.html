@@ -374,6 +374,12 @@ h1 .accent { color: var(--mustard); }
 .back-link:hover,
 .back-link:focus-visible { text-decoration: underline; }
 
+.dc-rinks { grid-column: 1 / -1; }
+.dc-rinks iframe { width: 100%; height: clamp(230px, 36vw, 360px); border: 0; display: block; }
+.dc-rinks ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; list-style: none; padding: 0; margin: 12px 0 0; }
+.dc-rinks a { display: grid; gap: 4px; padding: 6px 12px; border-left: 3px solid var(--mustard); color: inherit; text-decoration: none; }
+.dc-rinks a:hover strong, .dc-rinks a:focus-visible strong { text-decoration: underline; }
+.dc-rinks span, .dc-rinks small { font-size: 0.8rem; }
 .playoff-options { margin-top: 16px; }
 .playoff-options summary { cursor: pointer; font-weight: 600; }
 .playoff-options p, .playoff-options li { margin-top: 8px; }
@@ -558,15 +564,16 @@ body > footer {
                 <li><strong>3:50 PM</strong> · Championship, semifinal winners · The St. James, South</li>
               </ul>
             </details>
-            <details class="playoff-options">
-              <summary>Rink addresses &amp; directions</summary>
-              <ul>
-                <li><strong>Mount Vernon Rec Center</strong><br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=2017+Belle+View+Blvd%2C+Alexandria%2C+VA+22307" target="_blank" rel="noopener">2017 Belle View Blvd, Alexandria, VA 22307</a></li>
-                <li><strong>Haymarket Iceplex</strong><br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=15155+Washington+St%2C+Haymarket%2C+VA+20169" target="_blank" rel="noopener">15155 Washington St, Haymarket, VA 20169</a></li>
-                <li><strong>The St. James</strong><br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=6805+Industrial+Rd%2C+Springfield%2C+VA+22151" target="_blank" rel="noopener">6805 Industrial Rd, Springfield, VA 22151</a></li>
-              </ul>
-            </details>
             <div class="actions"><a class="action-link" href="https://gamesheetstats.com/seasons/17482/teams/612202/schedule?filter%5Bdivision%5D=94165" target="_blank" rel="noopener">Mets GameSheet schedule</a><a class="action-link" href="https://myhockeytournaments.com/locations/washington/congressional-cup-midwinter-classic" target="_blank" rel="noopener">Congressional Cup details</a></div>
+          </section>
+          <section class="trip-block dc-rinks" aria-labelledby="dc-rinks-title">
+            <h3 id="dc-rinks-title">Driving route between rinks</h3>
+            <iframe title="Google Maps directions between the three DC tournament rinks" loading="lazy" src="https://maps.google.com/maps?saddr=Mount+Vernon+Rec+Center+Alexandria+VA&amp;daddr=Haymarket+Iceplex+VA+to:The+St.+James+Springfield+VA&amp;output=embed"></iframe>
+            <ol>
+              <li><a href="https://www.google.com/maps/dir/?api=1&amp;destination=2017+Belle+View+Blvd%2C+Alexandria%2C+VA+22307" target="_blank" rel="noopener"><strong>Mount Vernon Rec Center</strong><span>Saturday · Monday semifinals</span><small>2017 Belle View Blvd, Alexandria, VA 22307</small></a></li>
+              <li><a href="https://www.google.com/maps/dir/?api=1&amp;destination=15155+Washington+St%2C+Haymarket%2C+VA+20169" target="_blank" rel="noopener"><strong>Haymarket Iceplex</strong><span>Sunday</span><small>15155 Washington St, Haymarket, VA 20169</small></a></li>
+              <li><a href="https://www.google.com/maps/dir/?api=1&amp;destination=6805+Industrial+Rd%2C+Springfield%2C+VA+22151" target="_blank" rel="noopener"><strong>The St. James</strong><span>Monday consolation or championship</span><small>6805 Industrial Rd, Springfield, VA 22151</small></a></li>
+            </ol>
           </section>
         </div>
         <footer class="trip-footer"><a class="back-link" href="#trips">Back to trips ↑</a></footer>
